@@ -66,9 +66,9 @@ Every player's elimination count, the winner or winners (ties are shared), and e
 | Client | React 19, Vite 8 |
 | Server | Cloudflare Workers, one Durable Object per room, SQLite storage |
 | Live updates | WebSockets (Durable Object Hibernation API) |
-| Local dev and deploy | Wrangler 4, `@cloudflare/vite-plugin` 2 |
+| Local dev and deploy | Wrangler 4, `@cloudflare/vite-plugin` 1.72 (2.x was days old and replaces the config and deploy tool) |
 | Message validation | Zod 4 |
-| Tests | Vitest 4.1, `@cloudflare/vitest-pool-workers` (does not support Vitest 5 yet) |
+| Tests | Vitest 5, `@cloudflare/vitest-plugin` |
 | Lint and format | ESLint 10, typescript-eslint 8, Prettier 3 |
 | Package manager | pnpm |
 

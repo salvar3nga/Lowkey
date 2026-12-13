@@ -1,0 +1,8 @@
+dist
+.wrangler
+.agents
+.claude
+worker-configuration.d.ts
+pnpm-lock.yaml
+skills-lock.json
+*.md

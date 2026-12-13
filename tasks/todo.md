@@ -4,12 +4,12 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass once
 
 ## Phase 1: Live lobby
 
-- [ ] **1. Scaffold the app and server** (M, plus config files)
+- [x] **1. Scaffold the app and server** (M, plus config files)
   - Done when: `pnpm dev` serves a React page that reaches a Worker endpoint; `pnpm build` succeeds; `.gitignore` covers build output and local Wrangler state.
   - Verify: open the page locally; `pnpm build`.
   - Files: `package.json`, `tsconfig.json`, `vite.config.ts`, `wrangler.jsonc`, `src/client/`, `src/room/worker.ts`
 
-- [ ] **2. Set up tests and lint** (M)
+- [x] **2. Set up tests and lint** (M)
   - Done when: `pnpm test` runs one plain test and one test inside the Workers runtime; `pnpm typecheck` and `pnpm lint` pass.
   - Verify: run the three commands.
   - Files: `package.json`, `vitest.config.ts`, `eslint.config.js`, `.prettierrc`
