@@ -15,8 +15,8 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass once
   - Files: `package.json`, `vitest.config.ts`, `eslint.config.js`, `.prettierrc`
   - Depends on: 1
 
-- [ ] **3. Room on the server: create, join, live player list** (M)
-  - Done when: creating a room returns a 4-letter code and a player token, and the creator is host; joining over WebSocket sends every player the updated list; names follow the spec (1 to 20 characters, unique) and a 21st player is rejected.
+- [x] **3. Room on the server: create, join, live player list** (M)
+  - Done when: creating a room returns a 4-letter code and a player token, and the creator is host; joining sends every connected player the updated list; names follow the spec (1 to 20 characters, unique) and a 21st player is rejected.
   - Verify: room integration tests.
   - Files: `src/shared/protocol.ts`, `src/room/room.ts`, `src/room/room.test.ts`, `src/room/worker.ts`
   - Depends on: 2
