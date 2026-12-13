@@ -17,7 +17,8 @@ export interface Round {
 }
 
 export function startRound(playerIds: PlayerId[], tasks: string[], random: Random): Round {
-  return { missions: dealMissions(playerIds, tasks, random), scores: {}, out: [] };
+  const scores = Object.fromEntries(playerIds.map((player) => [player, 0]));
+  return { missions: dealMissions(playerIds, tasks, random), scores, out: [] };
 }
 
 export function dealMissions(playerIds: PlayerId[], tasks: string[], random: Random): Missions {
@@ -44,6 +45,11 @@ export function eliminate(round: Round, caught: PlayerId): Round {
     scores: { ...round.scores, [hunter]: (round.scores[hunter] ?? 0) + 1 },
     out: [...round.out, caught],
   };
+}
+
+export function leave(round: Round, leaver: PlayerId): Round {
+  const missions = handOver(round.missions, leaver);
+  return missions ? { ...round, missions } : round;
 }
 
 export function winners(scores: Record<PlayerId, number>): PlayerId[] {

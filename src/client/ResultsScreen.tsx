@@ -20,7 +20,9 @@ export function ResultsScreen({ room, results, isConnected, onNewRound }: Result
       <ul>
         {results.scores.map(({ id, eliminations }) => (
           <li key={id}>
-            {nameOf(room, id)}: {eliminations}
+            {nameOf(room, id)}
+            {room.players.find((player) => player.id === id)?.hasLeft && ` (${en.leftLabel})`}:{' '}
+            {eliminations}
           </li>
         ))}
       </ul>

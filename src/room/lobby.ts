@@ -5,6 +5,7 @@ export interface Player {
   id: string;
   name: string;
   token: string;
+  hasLeft?: boolean;
 }
 
 export interface RoomState {
@@ -34,7 +35,20 @@ export function admissionProblem(room: RoomState, name: string) {
 export function startProblem(room: RoomState, playerId: string) {
   if (playerId !== room.hostId) return 'not-host';
   if (room.round) return 'round-running';
-  return room.players.length < MIN_PLAYERS ? 'too-few-players' : null;
+  return playingIds(room).length < MIN_PLAYERS ? 'too-few-players' : null;
+}
+
+export function playingIds(room: RoomState) {
+  return room.players.filter((player) => !player.hasLeft).map((player) => player.id);
+}
+
+// A host who leaves stops playing but keeps running the room.
+export function isInRoom(room: RoomState, player: Player) {
+  return !player.hasLeft || player.id === room.hostId;
+}
+
+export function removeLeavers(room: RoomState) {
+  room.players = room.players.filter((player) => isInRoom(room, player));
 }
 
 export function endProblem(room: RoomState, playerId: string) {

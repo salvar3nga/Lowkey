@@ -15,6 +15,7 @@ export const clientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('caught') }),
   z.object({ type: z.literal('end') }),
   z.object({ type: z.literal('new-round') }),
+  z.object({ type: z.literal('leave') }),
 ]);
 export type ClientMessage = z.infer<typeof clientMessage>;
 
@@ -43,7 +44,7 @@ export interface Results {
 export interface RoomView {
   code: string;
   you: string;
-  players: { id: string; name: string; isHost: boolean }[];
+  players: { id: string; name: string; isHost: boolean; hasLeft: boolean }[];
   phase: Phase;
   mission: { target: string; task: string } | null;
   isOut: boolean;
@@ -51,7 +52,7 @@ export interface RoomView {
 }
 
 export type ServerMessage =
-  { type: 'room'; room: RoomView } | { type: 'error'; reason: ErrorReason };
+  { type: 'room'; room: RoomView } | { type: 'left' } | { type: 'error'; reason: ErrorReason };
 
 export interface Admission {
   code: string;

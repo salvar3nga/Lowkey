@@ -51,5 +51,15 @@ export const en = {
   wasAfter: (hunter: string, target: string) => `${hunter} was after ${target}:`,
   newRound: 'New round',
   waitingForNewRound: 'Waiting for the host to start a new round.',
+  leave: "I'm leaving",
+  leaveQuestion: 'Leave the game?',
+  leaveWarning:
+    'Your hunter takes over your mission and you are removed from the room. This cannot be undone.',
+  leaveWarningHost:
+    'You stop playing for good but stay host, so you can still end rounds and start new ones. This cannot be undone.',
+  leaveConfirm: 'Yes, leave',
+  notPlaying: 'You are not playing. As host you can still end the round.',
+  notPlayingLabel: 'not playing',
+  leftLabel: 'left',
   errors,
 };

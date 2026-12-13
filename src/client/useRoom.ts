@@ -25,12 +25,17 @@ export async function enterRoom(
   }
 }
 
-export function useRoom(admission: Admission, onRejected: (reason: ErrorReason) => void) {
+export function useRoom(
+  admission: Admission,
+  onRejected: (reason: ErrorReason) => void,
+  onLeft: () => void,
+) {
   const [room, setRoom] = useState<RoomView>();
   const [isConnected, setIsConnected] = useState(false);
   const [problem, setProblem] = useState<ErrorReason>();
   const socketRef = useRef<WebSocket>(undefined);
   const reject = useEffectEvent(onRejected);
+  const leftRoom = useEffectEvent(onLeft);
 
   useEffect(() => {
     let socket: WebSocket;
@@ -45,6 +50,7 @@ export function useRoom(admission: Admission, onRejected: (reason: ErrorReason) 
       };
       socket.onmessage = (event) => {
         const message = JSON.parse(event.data) as ServerMessage;
+        if (message.type === 'left') return leftRoom();
         if (message.type === 'error') {
           if (REJECTIONS.includes(message.reason)) reject(message.reason);
           else setProblem(message.reason);
@@ -95,6 +101,7 @@ export function useRoom(admission: Admission, onRejected: (reason: ErrorReason) 
     caught: () => send({ type: 'caught' }),
     end: () => send({ type: 'end' }),
     newRound: () => send({ type: 'new-round' }),
+    leave: () => send({ type: 'leave' }),
   };
 }
 

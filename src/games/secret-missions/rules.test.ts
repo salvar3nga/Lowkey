@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import {
   dealMissions,
   eliminate,
+  leave,
   startRound,
   winners,
   type Missions,
@@ -90,11 +91,11 @@ const threeInALoop = roundOf({
 });
 
 describe('starting a round', () => {
-  test('deals missions with no scores and nobody out', () => {
+  test('deals missions with zero points each and nobody out', () => {
     const round = startRound(playerIds(3), taskList(3), seededRandom(1));
 
     expect(Object.keys(round.missions)).toHaveLength(3);
-    expect(round.scores).toEqual({});
+    expect(round.scores).toEqual({ p1: 0, p2: 0, p3: 0 });
     expect(round.out).toEqual([]);
   });
 });
@@ -159,6 +160,40 @@ describe('being caught', () => {
 
     expect(round.missions).toEqual({});
     expect(round.out).toHaveLength(count - 1);
+  });
+});
+
+describe('leaving', () => {
+  test("gives the hunter the leaver's mission and no point", () => {
+    const round = leave(threeInALoop, 'ben');
+
+    expect(round.missions).toEqual({
+      ana: { target: 'cleo', task: 'Task B' },
+      cleo: { target: 'ana', task: 'Task C' },
+    });
+    expect(round.scores).toEqual({});
+    expect(round.out).toEqual([]);
+  });
+
+  test('with two players left, leaves the hunter standing with no mission', () => {
+    const twoLeft = eliminate(threeInALoop, 'ben');
+
+    const round = leave(twoLeft, 'cleo');
+
+    expect(round.missions).toEqual({});
+    expect(round.scores).toEqual({ ana: 1 });
+  });
+
+  test('keeps the points the leaver already earned', () => {
+    const round = leave(eliminate(threeInALoop, 'ben'), 'ana');
+
+    expect(round.scores).toEqual({ ana: 1 });
+  });
+
+  test('changes nothing for a player without a mission', () => {
+    const round = eliminate(threeInALoop, 'ben');
+
+    expect(leave(round, 'ben')).toBe(round);
   });
 });
 

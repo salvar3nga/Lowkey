@@ -69,7 +69,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass once
   - Files: `rules.ts`, `rules.test.ts`, `src/room/room.ts`, `src/client/ResultsScreen.tsx`
   - Depends on: 9
 
-- [ ] **11. "I'm leaving"** (M)
+- [x] **11. "I'm leaving"** (M)
   - Done when: the hunter takes over the leaver's mission with no point; the leaver is removed and their points stay in the results; a host who leaves can still end the round and start a new one.
   - Verify: unit tests, including leaving with two players left; room tests for the host.
   - Files: `rules.ts`, `rules.test.ts`, `src/room/room.ts`, `src/room/room.test.ts`, `src/client/MissionScreen.tsx`

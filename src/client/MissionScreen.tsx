@@ -1,7 +1,7 @@
-import { useId, useRef } from 'react';
 import type { RoomView } from '../shared/protocol';
+import { ConfirmButton } from './ConfirmButton';
 import { en } from './i18n/en';
-import { isHost, missionText } from './players';
+import { hasLeft, isHost, missionText } from './players';
 
 interface MissionScreenProps {
   room: RoomView;
@@ -12,8 +12,6 @@ interface MissionScreenProps {
 
 export function MissionScreen({ room, isConnected, onCaught, onEnd }: MissionScreenProps) {
   const { mission } = room;
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const questionId = useId();
 
   return (
     <main>
@@ -21,24 +19,17 @@ export function MissionScreen({ room, isConnected, onCaught, onEnd }: MissionScr
       {mission ? (
         <>
           <p>{missionText(room, mission)}</p>
-          <button
-            type="button"
+          <ConfirmButton
+            label={en.caught}
+            question={en.caughtQuestion}
+            warning={en.caughtWarning}
+            confirmLabel={en.caughtConfirm}
             disabled={!isConnected}
-            onClick={() => dialogRef.current?.showModal()}
-          >
-            {en.caught}
-          </button>
-          <dialog ref={dialogRef} aria-labelledby={questionId}>
-            <h2 id={questionId}>{en.caughtQuestion}</h2>
-            <p>{en.caughtWarning}</p>
-            <form method="dialog">
-              <button>{en.cancel}</button>
-              <button onClick={onCaught}>{en.caughtConfirm}</button>
-            </form>
-          </dialog>
+            onConfirm={onCaught}
+          />
         </>
       ) : (
-        <p>{room.isOut ? en.out : en.lastStanding}</p>
+        <p>{noMissionText(room)}</p>
       )}
       {isHost(room) && (
         <button type="button" disabled={!isConnected} onClick={onEnd}>
@@ -47,4 +38,9 @@ export function MissionScreen({ room, isConnected, onCaught, onEnd }: MissionScr
       )}
     </main>
   );
+}
+
+function noMissionText(room: RoomView) {
+  if (hasLeft(room)) return en.notPlaying;
+  return room.isOut ? en.out : en.lastStanding;
 }

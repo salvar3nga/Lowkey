@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { eliminate, startRound } from '../games/secret-missions/rules';
+import { eliminate, leave, startRound } from '../games/secret-missions/rules';
 import { tasksEn } from '../games/secret-missions/tasks.en';
 import {
   clientMessage,
@@ -11,8 +11,11 @@ import {
   admissionProblem,
   createPlayer,
   endProblem,
+  isInRoom,
   newRoundProblem,
   phaseOf,
+  playingIds,
+  removeLeavers,
   startProblem,
   type RoomState,
 } from './lobby';
@@ -62,23 +65,25 @@ export class Room extends DurableObject<Env> {
 
     if (message.type === 'hello') return this.greet(socket, room, message.token);
 
-    const connection = socket.deserializeAttachment() as Connection | null;
-    if (!connection) return send(socket, errorMessage('unknown-token'));
+    const playerId = this.memberOf(socket, room);
+    if (!playerId) return send(socket, errorMessage('unknown-token'));
     switch (message.type) {
       case 'start':
-        return this.start(socket, room, connection.playerId);
+        return this.start(socket, room, playerId);
       case 'caught':
-        return this.caught(socket, room, connection.playerId);
+        return this.caught(socket, room, playerId);
       case 'end':
-        return this.end(socket, room, connection.playerId);
+        return this.end(socket, room, playerId);
       case 'new-round':
-        return this.newRound(socket, room, connection.playerId);
+        return this.newRound(socket, room, playerId);
+      case 'leave':
+        return this.leave(room, playerId);
     }
   }
 
   private greet(socket: WebSocket, room: RoomState, token: string) {
     const player = room.players.find((candidate) => candidate.token === token);
-    if (!player) return send(socket, errorMessage('unknown-token'));
+    if (!player || !isInRoom(room, player)) return send(socket, errorMessage('unknown-token'));
 
     socket.serializeAttachment({ playerId: player.id } satisfies Connection);
     send(socket, { type: 'room', room: viewFor(room, player.id) });
@@ -88,8 +93,7 @@ export class Room extends DurableObject<Env> {
     const problem = startProblem(room, playerId);
     if (problem) return send(socket, errorMessage(problem));
 
-    const playerIds = room.players.map((player) => player.id);
-    room.round = startRound(playerIds, tasksEn, Math.random);
+    room.round = startRound(playingIds(room), tasksEn, Math.random);
     this.save(room);
     this.broadcast(room);
   }
@@ -119,15 +123,42 @@ export class Room extends DurableObject<Env> {
 
     delete room.round;
     delete room.isRoundOver;
+    removeLeavers(room);
     this.save(room);
     this.broadcast(room);
   }
 
-  private broadcast(room: RoomState) {
+  private leave(room: RoomState, playerId: string) {
+    const player = room.players.find((candidate) => candidate.id === playerId)!;
+    player.hasLeft = true;
+    if (phaseOf(room) === 'running' && room.round) room.round = leave(room.round, playerId);
+    // Points of someone who leaves mid-round stay in the results, so they are only removed at the next round.
+    if (phaseOf(room) === 'lobby') removeLeavers(room);
+    this.save(room);
+    if (!isInRoom(room, player)) this.dismiss(playerId);
+    this.broadcast(room);
+  }
+
+  private dismiss(playerId: string) {
     for (const socket of this.ctx.getWebSockets()) {
       const connection = socket.deserializeAttachment() as Connection | null;
-      if (connection) send(socket, { type: 'room', room: viewFor(room, connection.playerId) });
+      if (connection?.playerId !== playerId) continue;
+      send(socket, { type: 'left' });
+      socket.close(1000);
     }
+  }
+
+  private broadcast(room: RoomState) {
+    for (const socket of this.ctx.getWebSockets()) {
+      const playerId = this.memberOf(socket, room);
+      if (playerId) send(socket, { type: 'room', room: viewFor(room, playerId) });
+    }
+  }
+
+  private memberOf(socket: WebSocket, room: RoomState) {
+    const connection = socket.deserializeAttachment() as Connection | null;
+    const player = room.players.find((candidate) => candidate.id === connection?.playerId);
+    return player && isInRoom(room, player) ? player.id : null;
   }
 
   private load() {

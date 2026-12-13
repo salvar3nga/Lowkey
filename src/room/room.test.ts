@@ -53,7 +53,7 @@ async function connect({ code, token }: Admission) {
 }
 
 function playerNames(message: ServerMessage) {
-  if (message.type !== 'room') throw new Error(`Expected a room, got ${message.reason}`);
+  if (message.type !== 'room') throw new Error(`Expected a room, got ${JSON.stringify(message)}`);
   return message.room.players.map((player) => player.name);
 }
 
@@ -145,7 +145,7 @@ async function lobbyOf(...names: string[]) {
 }
 
 function roomOf(message: ServerMessage) {
-  if (message.type !== 'room') throw new Error(`Expected a room, got ${message.reason}`);
+  if (message.type !== 'room') throw new Error(`Expected a room, got ${JSON.stringify(message)}`);
   return message.room;
 }
 
@@ -153,6 +153,7 @@ const START = JSON.stringify({ type: 'start' });
 const CAUGHT = JSON.stringify({ type: 'caught' });
 const END = JSON.stringify({ type: 'end' });
 const NEW_ROUND = JSON.stringify({ type: 'new-round' });
+const LEAVE = JSON.stringify({ type: 'leave' });
 
 async function runningRound(...names: string[]) {
   const lobby = await lobbyOf(...names);
@@ -405,6 +406,90 @@ describe('starting a new round', () => {
     sockets[0]!.send(NEW_ROUND);
 
     expect(await sockets[0]!.next()).toEqual({ type: 'error', reason: 'round-not-ended' });
+  });
+});
+
+describe('leaving', () => {
+  test('in the lobby removes the player from the room', async () => {
+    const { admissions, sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+
+    sockets[1]!.send(LEAVE);
+
+    expect(await sockets[1]!.next()).toEqual({ type: 'left' });
+    expect(playerNames(await sockets[0]!.next())).toEqual(['Ana', 'Cleo']);
+    const again = await connect(admissions[1]!);
+    expect(await again.next()).toEqual({ type: 'error', reason: 'unknown-token' });
+  });
+
+  test("hands the leaver's mission to their hunter", async () => {
+    const { sockets, views } = await runningRound('Ana', 'Ben', 'Cleo', 'Dan');
+    const hunter = views.findIndex((view) => view.mission?.target === views[1]!.you);
+
+    sockets[1]!.send(LEAVE);
+    const after = await nextViews([sockets[0]!, sockets[2]!, sockets[3]!]);
+
+    const hunterAfter = after.find((view) => view.you === views[hunter]!.you)!;
+    expect(hunterAfter.mission).toEqual(views[1]!.mission);
+  });
+
+  test("keeps the leaver's points in the results", async () => {
+    const { sockets, views } = await runningRound('Ana', 'Ben', 'Cleo');
+    const victim = views.findIndex((view) => view.you === views[1]!.mission?.target);
+    sockets[victim]!.send(CAUGHT);
+    await nextViews(sockets);
+
+    sockets[1]!.send(LEAVE);
+    expect(await sockets[1]!.next()).toEqual({ type: 'left' });
+    await nextViews([sockets[0]!, sockets[2]!]);
+    sockets[0]!.send(END);
+    const results = roomOf(await sockets[0]!.next());
+
+    expect(results.results!.scores).toContainEqual({ id: views[1]!.you, eliminations: 1 });
+    expect(results.results!.winners).toEqual([views[1]!.you]);
+    expect(results.players).toContainEqual(expect.objectContaining({ name: 'Ben', hasLeft: true }));
+  });
+
+  test('is forgotten when a new round starts', async () => {
+    const { sockets } = await runningRound('Ana', 'Ben', 'Cleo');
+    sockets[1]!.send(LEAVE);
+    await nextViews([sockets[0]!, sockets[2]!]);
+    sockets[0]!.send(END);
+    await nextViews([sockets[0]!, sockets[2]!]);
+
+    sockets[0]!.send(NEW_ROUND);
+
+    expect(playerNames(await sockets[0]!.next())).toEqual(['Ana', 'Cleo']);
+  });
+
+  test('lets a host keep ending and starting rounds without playing', async () => {
+    const { sockets } = await runningRound('Ana', 'Ben', 'Cleo', 'Dan');
+
+    sockets[0]!.send(LEAVE);
+    const left = await nextViews(sockets);
+    sockets[0]!.send(END);
+    await nextViews(sockets);
+    sockets[0]!.send(NEW_ROUND);
+    await nextViews(sockets);
+    sockets[0]!.send(START);
+    const next = await nextViews(sockets);
+
+    expect(left[0]).toMatchObject({ phase: 'running', mission: null });
+    expect(left[0]!.players[0]).toMatchObject({ name: 'Ana', isHost: true, hasLeft: true });
+    expect(next[0]!.mission).toBeNull();
+    for (const view of next.slice(1)) {
+      expect(view.mission?.target).toBeDefined();
+      expect(view.mission?.target).not.toBe(next[0]!.you);
+    }
+  });
+
+  test('does not count a host who left towards the minimum', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+    sockets[0]!.send(LEAVE);
+    await nextViews(sockets);
+
+    sockets[0]!.send(START);
+
+    expect(await sockets[0]!.next()).toEqual({ type: 'error', reason: 'too-few-players' });
   });
 });
 

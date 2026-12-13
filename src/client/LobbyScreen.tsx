@@ -11,7 +11,8 @@ interface LobbyScreenProps {
 
 export function LobbyScreen({ room, isConnected, onStart }: LobbyScreenProps) {
   const link = inviteUrl(location.origin, room.code);
-  const hasEnoughPlayers = room.players.length >= MIN_PLAYERS;
+  const playingCount = room.players.filter((player) => !player.hasLeft).length;
+  const hasEnoughPlayers = playingCount >= MIN_PLAYERS;
 
   return (
     <main>
@@ -26,6 +27,7 @@ export function LobbyScreen({ room, isConnected, onStart }: LobbyScreenProps) {
             {player.name}
             {player.id === room.you && ` (${en.you})`}
             {player.isHost && ` (${en.host})`}
+            {player.hasLeft && ` (${en.notPlayingLabel})`}
           </li>
         ))}
       </ul>
