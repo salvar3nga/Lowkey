@@ -33,7 +33,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass once
   - Files: `src/client/useRoom.ts`, `src/client/identity.ts`, `src/room/room.ts`, `src/room/room.test.ts`
   - Depends on: 4
 
-- [ ] **6. First deploy** (S)
+- [x] **6. First deploy** (S)
   - Done when: the app is live at a Cloudflare address and three phones can share a lobby, also after locking and unlocking.
   - Verify: manual check on real phones.
   - Files: `wrangler.jsonc`, `README.md`
@@ -41,11 +41,11 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass once
 
 ### Checkpoint: lobby works on real phones
 
-- [ ] Owner has tried it and agrees to continue
+- [x] Owner has tried it and agrees to continue
 
 ## Phase 2: The round
 
-- [ ] **7. Rules: deal the loop and tasks** (M)
+- [x] **7. Rules: deal the loop and tasks** (M)
   - Done when: every player count from 3 to 20 gives one single loop; tasks do not repeat while enough exist; randomness is passed in.
   - Verify: unit tests, written first.
   - Files: `src/games/secret-missions/rules.ts`, `rules.test.ts`, `tasks.en.ts`
