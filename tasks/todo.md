@@ -100,7 +100,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass once
   - Files: `src/room/room.ts`, `src/room/room.test.ts`
   - Depends on: 13
 
-- [ ] **15. Final check and deploy** (S)
+- [x] **15. Final check and deploy** (S)
   - Done when: every success criterion in `SPEC.md` is checked off on real phones; the README explains how to run and deploy.
   - Verify: full round on three phones in both languages; time the setup.
   - Files: `SPEC.md`, `README.md`

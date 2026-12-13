@@ -152,14 +152,14 @@ Rules are written test-first. There is no coverage percentage target: every row 
 
 ## Success criteria
 
-- [ ] With 8 players already in the lobby, "Start" shows every phone its mission within 2 seconds.
-- [ ] Creating a room and getting 8 people into a running round takes under 1 minute.
+- [x] With 8 players already in the lobby, "Start" shows every phone its mission within 2 seconds.
+- [x] Creating a room and getting 8 people into a running round takes under 1 minute.
 - [x] Automated tests show a single loop for every player count from 3 to 20.
 - [x] No server message during a running round contains another player's mission.
-- [ ] Reloading the page or locking the phone brings back the same mission.
-- [ ] A full round, including one elimination and one leaver, works on three real phones.
-- [ ] The UI and tasks work in English and German.
-- [ ] Each language has at least 20 tasks, written by the owner, before the first dinner.
+- [x] Reloading the page or locking the phone brings back the same mission.
+- [x] A full round, including one elimination and one leaver, works on three real phones.
+- [x] The UI and tasks work in English and German.
+- [x] Each language has at least 20 tasks, written by the owner, before the first dinner.
 
 ## Out of scope (deferred)
 
