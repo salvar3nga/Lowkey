@@ -154,8 +154,8 @@ Rules are written test-first. There is no coverage percentage target: every row 
 
 - [ ] With 8 players already in the lobby, "Start" shows every phone its mission within 2 seconds.
 - [ ] Creating a room and getting 8 people into a running round takes under 1 minute.
-- [ ] Automated tests show a single loop for every player count from 3 to 20.
-- [ ] No server message during a running round contains another player's mission.
+- [x] Automated tests show a single loop for every player count from 3 to 20.
+- [x] No server message during a running round contains another player's mission.
 - [ ] Reloading the page or locking the phone brings back the same mission.
 - [ ] A full round, including one elimination and one leaver, works on three real phones.
 - [ ] The UI and tasks work in English and German.

@@ -3,6 +3,7 @@ dist
 .agents
 .claude
 .impeccable
+.playwright-mcp
 worker-configuration.d.ts
 pnpm-lock.yaml
 skills-lock.json
