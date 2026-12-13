@@ -148,6 +148,16 @@ a {
   color: var(--board);
 }
 
+/* Dark on light: many scanners cannot read an inverted code. The padding is the quiet zone. */
+.invite-qr {
+  display: block;
+  width: min(100%, 12rem);
+  padding: 0.75rem;
+  border-radius: var(--radius);
+  background: var(--board);
+  fill: var(--felt);
+}
+
 /* Form controls. Below 16px, iOS zooms in on a focused input. */
 
 label {

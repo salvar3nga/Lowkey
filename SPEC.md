@@ -12,7 +12,7 @@ A web app for playing Secret Missions at a dinner or hangout. Each player uses t
 Not covered by the intent. Correct any of these before approval.
 
 1. It is hosted on Cloudflare's free plan, which needs a Cloudflare account.
-2. Players join through a shared link or a 4-letter room code. QR codes come later.
+2. Players join through a shared link, a QR code of that link shown in the lobby, or a 4-letter room code.
 3. A round needs at least 3 players. A room holds at most 20.
 4. Nobody joins a round that is already running. They wait in the lobby for the next one.
 5. The room stays open between rounds, so the same group can play again.
@@ -166,7 +166,6 @@ Rules are written test-first. There is no coverage percentage target: every row 
 - Hunter-initiated claim ("Got them", then the target confirms or rejects): nicer, but the hunter has to tell the target anyway. Revisit after playing a few real rounds.
 - Host handover: rarely needed, and the host can end a round from anywhere.
 - Host removing a player: until then, a lost phone or cleared browser leaves that player's hunter stuck for the round.
-- QR code joining: the link and code are enough to start.
 - pt-PT: later, structure allows it.
 - Player-written tasks: owner-written lists first.
 - Avoiding last round's target: small gain.

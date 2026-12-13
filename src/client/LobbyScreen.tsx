@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { MIN_PLAYERS, taskLanguage, type RoomView, type TaskLanguage } from '../shared/protocol';
 import { useI18n } from './i18n';
 import { inviteUrl } from './invite';
+import { InviteQr } from './InviteQr';
 import { isHost } from './players';
 
 interface LobbyScreenProps {
@@ -23,6 +24,7 @@ export function LobbyScreen({ room, isConnected, onStart }: LobbyScreenProps) {
       <p className="invite">
         {text.invite} <a href={link}>{link}</a>
       </p>
+      <InviteQr link={link} label={text.inviteQr} />
       <h2 className="list-heading">
         {text.playersTitle}
         <span className="row-count">{room.players.length}</span>

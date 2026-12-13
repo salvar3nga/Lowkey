@@ -24,7 +24,7 @@ Drawing names from a pot lets people draw themselves and kills the mood; Lowkey 
 
 ## Operating Context
 
-- Flow: home (name + room code, or create) → lobby (invite link, player list, host starts) → mission (your target and task, "I've been got", host ends) → results (eliminations, winners, unfinished missions) → back to lobby.
+- Flow: home (name + room code, or create) → lobby (invite link and QR code, player list, host starts) → mission (your target and task, "I've been got", host ends) → results (eliminations, winners, unfinished missions) → back to lobby.
 - Played in short glances while eating and talking. Neighbours sit close enough to see each other's screens.
 - Phones lock and reload mid-round; the same mission must come back.
 
