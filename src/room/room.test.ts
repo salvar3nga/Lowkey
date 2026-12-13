@@ -1,4 +1,5 @@
-import { SELF } from 'cloudflare:test';
+import { runDurableObjectAlarm, runInDurableObject, SELF } from 'cloudflare:test';
+import { env } from 'cloudflare:workers';
 import { describe, expect, test } from 'vitest';
 import { tasksDe } from '../games/secret-missions/tasks.de';
 import { tasksEn } from '../games/secret-missions/tasks.en';
@@ -553,5 +554,50 @@ describe('the socket', () => {
     socket.send('not json');
 
     expect(await socket.next()).toEqual({ type: 'error', reason: 'invalid-message' });
+  });
+});
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function roomStub(code: string) {
+  return env.ROOMS.getByName(code);
+}
+
+function scheduledDeletion(code: string) {
+  return runInDurableObject(roomStub(code), (_room, state) => state.storage.getAlarm());
+}
+
+describe('an inactive room', () => {
+  test('is scheduled for deletion a day after it is created', async () => {
+    const before = Date.now();
+    const { code } = await createRoom('Ana');
+
+    const deletion = await scheduledDeletion(code);
+
+    expect(deletion).toBeGreaterThanOrEqual(before + DAY_MS);
+    expect(deletion).toBeLessThanOrEqual(Date.now() + DAY_MS);
+  });
+
+  test('gets another day after any activity', async () => {
+    const { code } = await createRoom('Ana');
+    await runInDurableObject(roomStub(code), (_room, state) =>
+      state.storage.setAlarm(Date.now() + 1000),
+    );
+
+    const before = Date.now();
+    await joinRoom(code, 'Ben');
+
+    expect(await scheduledDeletion(code)).toBeGreaterThanOrEqual(before + DAY_MS);
+  });
+
+  test('is deleted when its time is up, so its code is unknown', async () => {
+    const host = await createRoom('Ana');
+
+    expect(await runDurableObjectAlarm(roomStub(host.code))).toBe(true);
+
+    const response = await post(`/api/rooms/${host.code}/players`, { name: 'Ben' });
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: 'unknown-room' });
+    expect(await (await connect(host)).next()).toEqual({ type: 'error', reason: 'unknown-room' });
   });
 });

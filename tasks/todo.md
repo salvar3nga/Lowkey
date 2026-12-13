@@ -94,7 +94,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass once
   - Files: `src/client/i18n/de.ts`, `src/client/i18n/index.ts`, `src/client/App.tsx`
   - Depends on: 12
 
-- [ ] **14. Delete inactive rooms** (S)
+- [x] **14. Delete inactive rooms** (S)
   - Done when: a room is deleted 24 hours after its last activity, and its code then reports an unknown room.
   - Verify: room test that triggers the alarm.
   - Files: `src/room/room.ts`, `src/room/room.test.ts`

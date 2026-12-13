@@ -23,6 +23,8 @@ import {
 } from './lobby';
 import { viewFor } from './view';
 
+const INACTIVE_ROOM_LIFETIME_MS = 24 * 60 * 60 * 1000;
+
 const tasksByLanguage: Record<TaskLanguage, string[]> = { en: tasksEn, de: tasksDe };
 
 type JoinResult = Admission | { error: ErrorReason };
@@ -58,6 +60,10 @@ export class Room extends DurableObject<Env> {
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server);
     return new Response(null, { status: 101, webSocket: client });
+  }
+
+  override async alarm() {
+    await this.ctx.storage.deleteAll();
   }
 
   override webSocketMessage(socket: WebSocket, data: string | ArrayBuffer) {
@@ -171,6 +177,7 @@ export class Room extends DurableObject<Env> {
 
   private save(room: RoomState) {
     this.ctx.storage.kv.put('room', room);
+    void this.ctx.storage.setAlarm(Date.now() + INACTIVE_ROOM_LIFETIME_MS);
   }
 }
 
