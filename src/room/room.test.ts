@@ -1,5 +1,7 @@
 import { SELF } from 'cloudflare:test';
 import { describe, expect, test } from 'vitest';
+import { tasksDe } from '../games/secret-missions/tasks.de';
+import { tasksEn } from '../games/secret-missions/tasks.en';
 import type { Admission, ServerMessage } from '../shared/protocol';
 
 const ORIGIN = 'https://lowkey.test';
@@ -149,7 +151,7 @@ function roomOf(message: ServerMessage) {
   return message.room;
 }
 
-const START = JSON.stringify({ type: 'start' });
+const START = JSON.stringify({ type: 'start', language: 'en' });
 const CAUGHT = JSON.stringify({ type: 'caught' });
 const END = JSON.stringify({ type: 'end' });
 const NEW_ROUND = JSON.stringify({ type: 'new-round' });
@@ -208,6 +210,26 @@ describe('starting a round', () => {
     const again = roomOf(await (await connect(admissions[1]!)).next());
 
     expect(again.mission).toEqual(before.mission);
+  });
+
+  test.each([
+    ['en', tasksEn],
+    ['de', tasksDe],
+  ])('deals tasks in the language the host picked (%s)', async (language, tasks) => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+
+    sockets[0]!.send(JSON.stringify({ type: 'start', language }));
+    const views = await nextViews(sockets);
+
+    for (const view of views) expect(tasks).toContain(view.mission?.task);
+  });
+
+  test('refuses a language without a task list', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+
+    sockets[0]!.send(JSON.stringify({ type: 'start', language: 'xx' }));
+
+    expect(await sockets[0]!.next()).toEqual({ type: 'error', reason: 'invalid-message' });
   });
 
   test('is refused to anyone but the host', async () => {

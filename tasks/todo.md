@@ -77,8 +77,8 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass once
 
 ### Checkpoint: a full round works
 
-- [ ] One round with an elimination and a leaver, played to the results screen
-- [ ] Owner has reviewed it
+- [x] One round with an elimination and a leaver, played to the results screen
+- [x] Owner has reviewed it
 
 ## Phase 3: Finish
 

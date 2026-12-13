@@ -1,11 +1,13 @@
 import { DurableObject } from 'cloudflare:workers';
 import { eliminate, leave, startRound } from '../games/secret-missions/rules';
+import { tasksDe } from '../games/secret-missions/tasks.de';
 import { tasksEn } from '../games/secret-missions/tasks.en';
 import {
   clientMessage,
   type Admission,
   type ErrorReason,
   type ServerMessage,
+  type TaskLanguage,
 } from '../shared/protocol';
 import {
   admissionProblem,
@@ -20,6 +22,8 @@ import {
   type RoomState,
 } from './lobby';
 import { viewFor } from './view';
+
+const tasksByLanguage: Record<TaskLanguage, string[]> = { en: tasksEn, de: tasksDe };
 
 type JoinResult = Admission | { error: ErrorReason };
 
@@ -69,7 +73,7 @@ export class Room extends DurableObject<Env> {
     if (!playerId) return send(socket, errorMessage('unknown-token'));
     switch (message.type) {
       case 'start':
-        return this.start(socket, room, playerId);
+        return this.start(socket, room, playerId, message.language);
       case 'caught':
         return this.caught(socket, room, playerId);
       case 'end':
@@ -89,11 +93,11 @@ export class Room extends DurableObject<Env> {
     send(socket, { type: 'room', room: viewFor(room, player.id) });
   }
 
-  private start(socket: WebSocket, room: RoomState, playerId: string) {
+  private start(socket: WebSocket, room: RoomState, playerId: string, language: TaskLanguage) {
     const problem = startProblem(room, playerId);
     if (problem) return send(socket, errorMessage(problem));
 
-    room.round = startRound(playingIds(room), tasksEn, Math.random);
+    room.round = startRound(playingIds(room), tasksByLanguage[language], Math.random);
     this.save(room);
     this.broadcast(room);
   }

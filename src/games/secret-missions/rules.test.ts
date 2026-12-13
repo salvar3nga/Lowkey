@@ -9,6 +9,8 @@ import {
   type Random,
   type Round,
 } from './rules';
+import { tasksDe } from './tasks.de';
+import { tasksEn } from './tasks.en';
 
 function seededRandom(seed: number): Random {
   let state = seed;
@@ -194,6 +196,15 @@ describe('leaving', () => {
     const round = eliminate(threeInALoop, 'ben');
 
     expect(leave(round, 'ben')).toBe(round);
+  });
+});
+
+describe.each([
+  ['English', tasksEn],
+  ['German', tasksDe],
+])('the %s task list', (_language, tasks) => {
+  test.each(tasks)('names the target in "%s"', (task) => {
+    expect(task).toContain('{target}');
   });
 });
 

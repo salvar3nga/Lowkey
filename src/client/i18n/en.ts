@@ -1,3 +1,4 @@
+import type { TaskLanguage } from '../../shared/protocol';
 import type { EnterFailure } from '../useRoom';
 
 const errors: Record<EnterFailure, string> = {
@@ -30,6 +31,8 @@ export const en = {
   you: 'you',
   host: 'host',
   start: 'Start round',
+  taskLanguage: 'Task language',
+  languageNames: { en: 'English', de: 'Deutsch' } satisfies Record<TaskLanguage, string>,
   waitingForPlayers: (minimum: number) => `Waiting for at least ${minimum} players.`,
   waitingForHost: 'Waiting for the host to start the round.',
   missionTitle: 'Your mission',

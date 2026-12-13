@@ -5,13 +5,16 @@ export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 20;
 export const ROOM_CODE_LENGTH = 4;
 
+export const taskLanguage = z.enum(['en', 'de']);
+export type TaskLanguage = z.infer<typeof taskLanguage>;
+
 export const enterRoomRequest = z.object({
   name: z.string().trim().min(1).max(MAX_NAME_LENGTH),
 });
 
 export const clientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('hello'), token: z.string() }),
-  z.object({ type: z.literal('start') }),
+  z.object({ type: z.literal('start'), language: taskLanguage }),
   z.object({ type: z.literal('caught') }),
   z.object({ type: z.literal('end') }),
   z.object({ type: z.literal('new-round') }),
