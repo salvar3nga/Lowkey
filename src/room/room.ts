@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { eliminate, leave, startRound } from '../games/secret-missions/rules';
+import { drawTasks, eliminate, leave, startRound, type Task } from '../games/secret-missions/rules';
 import { tasksDe } from '../games/secret-missions/tasks.de';
 import { tasksEn } from '../games/secret-missions/tasks.en';
 import {
@@ -25,7 +25,7 @@ import { viewFor } from './view';
 
 const INACTIVE_ROOM_LIFETIME_MS = 24 * 60 * 60 * 1000;
 
-const tasksByLanguage: Record<TaskLanguage, string[]> = { en: tasksEn, de: tasksDe };
+const tasksByLanguage: Record<TaskLanguage, Task[]> = { en: tasksEn, de: tasksDe };
 
 type JoinResult = Admission | { error: ErrorReason };
 
@@ -103,7 +103,12 @@ export class Room extends DurableObject<Env> {
     const problem = startProblem(room, playerId);
     if (problem) return send(socket, errorMessage(problem));
 
-    room.round = startRound(playingIds(room), tasksByLanguage[language], Math.random);
+    const players = playingIds(room);
+    const usedIds = room.usedTaskIds?.[language] ?? [];
+    const draw = drawTasks(tasksByLanguage[language], usedIds, players.length, Math.random);
+    room.usedTaskIds = { ...room.usedTaskIds, [language]: draw.usedIds };
+    const texts = draw.drawn.map((task) => task.text);
+    room.round = startRound(players, texts, Math.random);
     this.save(room);
     this.broadcast(room);
   }

@@ -1,5 +1,5 @@
 import type { Round } from '../games/secret-missions/rules';
-import { MAX_PLAYERS, MIN_PLAYERS, type Phase } from '../shared/protocol';
+import { MAX_PLAYERS, MIN_PLAYERS, type Phase, type TaskLanguage } from '../shared/protocol';
 
 export interface Player {
   id: string;
@@ -14,6 +14,7 @@ export interface RoomState {
   players: Player[];
   round?: Round;
   isRoundOver?: boolean;
+  usedTaskIds?: Partial<Record<TaskLanguage, string[]>>;
 }
 
 export function phaseOf(room: RoomState): Phase {

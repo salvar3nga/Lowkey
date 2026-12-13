@@ -3,6 +3,11 @@ export type PlayerId = string;
 /** Returns a number in [0, 1), like Math.random. */
 export type Random = () => number;
 
+export interface Task {
+  id: string;
+  text: string;
+}
+
 export interface Mission {
   target: PlayerId;
   task: string;
@@ -33,6 +38,14 @@ export function dealMissions(playerIds: PlayerId[], tasks: string[], random: Ran
       },
     ]),
   );
+}
+
+export function drawTasks(tasks: Task[], usedIds: string[], count: number, random: Random) {
+  const unused = tasks.filter((task) => !usedIds.includes(task.id));
+  const isStartingOver = unused.length < count;
+  const drawn = shuffle(isStartingOver ? tasks : unused, random).slice(0, count);
+  const drawnIds = drawn.map((task) => task.id);
+  return { drawn, usedIds: isStartingOver ? drawnIds : [...usedIds, ...drawnIds] };
 }
 
 export function eliminate(round: Round, caught: PlayerId): Round {

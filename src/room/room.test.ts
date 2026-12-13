@@ -222,7 +222,8 @@ describe('starting a round', () => {
     sockets[0]!.send(JSON.stringify({ type: 'start', language }));
     const views = await nextViews(sockets);
 
-    for (const view of views) expect(tasks).toContain(view.mission?.task);
+    const texts = tasks.map((task) => task.text);
+    for (const view of views) expect(texts).toContain(view.mission?.task);
   });
 
   test('refuses a language without a task list', async () => {
@@ -413,6 +414,19 @@ describe('starting a new round', () => {
     }
     expect(results[0]!.results!.scores.map((score) => score.eliminations)).toEqual([0, 0, 0]);
     expect(results[0]!.results!.winners).toEqual([]);
+  });
+
+  test('deals tasks that were not used in the previous round', async () => {
+    const names = Array.from({ length: 12 }, (_, i) => `Player ${i + 1}`);
+    const { sockets, views } = await endedRound(...names);
+    sockets[0]!.send(NEW_ROUND);
+    await nextViews(sockets);
+
+    sockets[0]!.send(START);
+    const nextRound = await nextViews(sockets);
+
+    const firstTasks = views.map((view) => view.mission?.task);
+    for (const view of nextRound) expect(firstTasks).not.toContain(view.mission?.task);
   });
 
   test('is refused to anyone but the host', async () => {
