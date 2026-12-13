@@ -36,6 +36,7 @@ async function openSocket(code: string) {
 
   return {
     send: (data: string) => socket.send(data),
+    received: () => [...inbox],
     next: () =>
       new Promise<ServerMessage>((resolve) => {
         const message = inbox.shift();
@@ -127,6 +128,121 @@ describe('joining a room', () => {
 
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: 'unknown-room' });
+  });
+});
+
+async function lobbyOf(...names: string[]) {
+  const host = await createRoom(names[0]!);
+  const admissions = [host];
+  for (const name of names.slice(1)) admissions.push(await joinRoom(host.code, name));
+  const sockets = [];
+  for (const admission of admissions) {
+    const socket = await connect(admission);
+    await socket.next();
+    sockets.push(socket);
+  }
+  return { admissions, sockets };
+}
+
+function roomOf(message: ServerMessage) {
+  if (message.type !== 'room') throw new Error(`Expected a room, got ${message.reason}`);
+  return message.room;
+}
+
+const START = JSON.stringify({ type: 'start' });
+
+describe('starting a round', () => {
+  test('deals each player one mission, forming a single loop', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+
+    sockets[0]!.send(START);
+    const views = await Promise.all(sockets.map(async (socket) => roomOf(await socket.next())));
+
+    const targets = new Map(views.map((view) => [view.you, view.mission?.target]));
+    let current = views[0]!.you;
+    const loop = [];
+    for (let step = 0; step < 3; step++) loop.push((current = targets.get(current)!));
+    expect(loop.toSorted()).toEqual(views.map((view) => view.you).toSorted());
+    for (const view of views) {
+      expect(view.phase).toBe('running');
+      expect(view.mission?.target).not.toBe(view.you);
+      expect(view.mission?.task).toContain('{target}');
+    }
+  });
+
+  test('never sends a player more than their own mission', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+
+    sockets[0]!.send(START);
+    await Promise.all(sockets.map((socket) => socket.next()));
+
+    for (const socket of sockets) {
+      for (const message of socket.received()) {
+        expect(JSON.stringify(message).match(/"target"/g)?.length ?? 0).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  test('restores the mission after reconnecting', async () => {
+    const { admissions, sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+    sockets[0]!.send(START);
+    const before = roomOf(await sockets[1]!.next());
+
+    const again = roomOf(await (await connect(admissions[1]!)).next());
+
+    expect(again.mission).toEqual(before.mission);
+  });
+
+  test('is refused to anyone but the host', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+
+    sockets[1]!.send(START);
+
+    expect(await sockets[1]!.next()).toEqual({ type: 'error', reason: 'not-host' });
+  });
+
+  test('needs at least 3 players', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben');
+
+    sockets[0]!.send(START);
+
+    expect(await sockets[0]!.next()).toEqual({ type: 'error', reason: 'too-few-players' });
+  });
+
+  test('is refused while a round is running', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+    sockets[0]!.send(START);
+    await sockets[0]!.next();
+
+    sockets[0]!.send(START);
+
+    expect(await sockets[0]!.next()).toEqual({ type: 'error', reason: 'round-running' });
+  });
+
+  test('is refused before saying hello', async () => {
+    const { code } = await createRoom('Ana');
+    const socket = await openSocket(code);
+
+    socket.send(START);
+
+    expect(await socket.next()).toEqual({ type: 'error', reason: 'unknown-token' });
+  });
+
+  test('closes the room to new players', async () => {
+    const { admissions, sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+    sockets[0]!.send(START);
+    await sockets[0]!.next();
+
+    const response = await post(`/api/rooms/${admissions[0]!.code}/players`, { name: 'Dan' });
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({ error: 'round-running' });
+  });
+
+  test('shows no mission in the lobby', async () => {
+    const message = await (await connect(await createRoom('Ana'))).next();
+
+    expect(roomOf(message)).toMatchObject({ phase: 'lobby', mission: null });
   });
 });
 

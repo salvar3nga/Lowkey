@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type {
   Admission,
   ClientMessage,
@@ -10,6 +10,7 @@ import type {
 export type EnterFailure = ErrorReason | 'unreachable';
 
 const RETRY_DELAY_MS = 1000;
+const REJECTIONS: ErrorReason[] = ['unknown-room', 'unknown-token'];
 
 export async function enterRoom(
   name: string,
@@ -27,6 +28,8 @@ export async function enterRoom(
 export function useRoom(admission: Admission, onRejected: (reason: ErrorReason) => void) {
   const [room, setRoom] = useState<RoomView>();
   const [isConnected, setIsConnected] = useState(false);
+  const [problem, setProblem] = useState<ErrorReason>();
+  const socketRef = useRef<WebSocket>(undefined);
   const reject = useEffectEvent(onRejected);
 
   useEffect(() => {
@@ -35,14 +38,20 @@ export function useRoom(admission: Admission, onRejected: (reason: ErrorReason) 
 
     function connect() {
       socket = new WebSocket(socketUrl(admission.code));
+      socketRef.current = socket;
       socket.onopen = () => {
         const hello: ClientMessage = { type: 'hello', token: admission.token };
         socket.send(JSON.stringify(hello));
       };
       socket.onmessage = (event) => {
         const message = JSON.parse(event.data) as ServerMessage;
-        if (message.type === 'error') return reject(message.reason);
+        if (message.type === 'error') {
+          if (REJECTIONS.includes(message.reason)) reject(message.reason);
+          else setProblem(message.reason);
+          return;
+        }
         setRoom(message.room);
+        setProblem(undefined);
         setIsConnected(true);
       };
       socket.onclose = () => {
@@ -73,7 +82,12 @@ export function useRoom(admission: Admission, onRejected: (reason: ErrorReason) 
     };
   }, [admission]);
 
-  return { room, isConnected };
+  function send(message: ClientMessage) {
+    const socket = socketRef.current;
+    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
+  }
+
+  return { room, isConnected, problem, start: () => send({ type: 'start' }) };
 }
 
 function socketUrl(code: string) {

@@ -5,6 +5,7 @@ import { en } from './i18n/en';
 import { forgetIdentity, restoreIdentity, saveIdentity } from './identity';
 import { inviteUrl } from './invite';
 import { LobbyScreen } from './LobbyScreen';
+import { MissionScreen } from './MissionScreen';
 import { useRoom } from './useRoom';
 
 export function App() {
@@ -29,8 +30,17 @@ export function App() {
 }
 
 function RoomScreen(props: { admission: Admission; onRejected: (reason: ErrorReason) => void }) {
-  const { room, isConnected } = useRoom(props.admission, props.onRejected);
+  const { room, isConnected, problem, start } = useRoom(props.admission, props.onRejected);
 
   if (!room) return <p role="status">{en.connecting}</p>;
-  return <LobbyScreen room={room} isConnected={isConnected} />;
+  return (
+    <>
+      {room.phase === 'running' ? (
+        <MissionScreen room={room} />
+      ) : (
+        <LobbyScreen room={room} isConnected={isConnected} onStart={start} />
+      )}
+      {problem && <p role="alert">{en.errors[problem]}</p>}
+    </>
+  );
 }

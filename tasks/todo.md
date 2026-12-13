@@ -51,7 +51,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass once
   - Files: `src/games/secret-missions/rules.ts`, `rules.test.ts`, `tasks.en.ts`
   - Depends on: 2
 
-- [ ] **8. Start a round and see your mission** (M)
+- [x] **8. Start a round and see your mission** (M)
   - Done when: only the host can start, with 3 or more players; each player sees their own target and task only; nobody can join a running round; no outgoing message contains another player's mission.
   - Verify: room tests; three browser windows.
   - Files: `src/room/room.ts`, `src/room/view.ts`, `src/room/room.test.ts`, `src/client/MissionScreen.tsx`, `src/shared/protocol.ts`

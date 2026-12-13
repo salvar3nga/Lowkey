@@ -1,11 +1,13 @@
 import { DurableObject } from 'cloudflare:workers';
+import { dealMissions } from '../games/secret-missions/rules';
+import { tasksEn } from '../games/secret-missions/tasks.en';
 import {
   clientMessage,
   type Admission,
   type ErrorReason,
   type ServerMessage,
 } from '../shared/protocol';
-import { admissionProblem, createPlayer, type RoomState } from './lobby';
+import { admissionProblem, createPlayer, startProblem, type RoomState } from './lobby';
 import { viewFor } from './view';
 
 type JoinResult = Admission | { error: ErrorReason };
@@ -50,11 +52,29 @@ export class Room extends DurableObject<Env> {
     const room = this.load();
     if (!room) return send(socket, errorMessage('unknown-room'));
 
-    const player = room.players.find(({ token }) => token === message.token);
+    if (message.type === 'hello') return this.greet(socket, room, message.token);
+
+    const connection = socket.deserializeAttachment() as Connection | null;
+    if (!connection) return send(socket, errorMessage('unknown-token'));
+    this.start(socket, room, connection.playerId);
+  }
+
+  private greet(socket: WebSocket, room: RoomState, token: string) {
+    const player = room.players.find((candidate) => candidate.token === token);
     if (!player) return send(socket, errorMessage('unknown-token'));
 
     socket.serializeAttachment({ playerId: player.id } satisfies Connection);
     send(socket, { type: 'room', room: viewFor(room, player.id) });
+  }
+
+  private start(socket: WebSocket, room: RoomState, playerId: string) {
+    const problem = startProblem(room, playerId);
+    if (problem) return send(socket, errorMessage(problem));
+
+    const playerIds = room.players.map((player) => player.id);
+    room.round = { missions: dealMissions(playerIds, tasksEn, Math.random) };
+    this.save(room);
+    this.broadcast(room);
   }
 
   private broadcast(room: RoomState) {
