@@ -26,7 +26,7 @@
   --font-print: 'Archivo', system-ui, sans-serif;
   --radius: 0.75rem;
   --radius-mat: 1.375rem;
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   font-family: var(--font-ui);
   line-height: 1.45;
@@ -174,6 +174,12 @@ button {
   font: inherit;
 }
 
+button,
+a,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
 input,
 select {
   box-sizing: border-box;
@@ -240,7 +246,12 @@ form > .actions {
   transition:
     background-color 150ms,
     border-color 150ms,
-    color 150ms;
+    color 150ms,
+    scale 160ms var(--ease-out);
+}
+
+.button:not(:disabled):active {
+  scale: 0.97;
 }
 
 .primary {
@@ -356,11 +367,13 @@ form > .actions {
   display: block;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 650ms var(--ease-out);
+  transition: transform 300ms var(--ease-out);
 }
 
+/* Revealing can take its time; hiding is fast so neighbours see as little as possible. */
 .mat[aria-pressed='true'] .mat-turn {
   transform: rotateY(180deg);
+  transition-duration: 500ms;
 }
 
 .mat-face {
@@ -478,6 +491,9 @@ form > .actions {
   .mat-turn {
     transition: none;
   }
+  dialog {
+    transition-property: opacity, overlay, display;
+  }
 }
 
 /* Shell */
@@ -502,7 +518,7 @@ form > .actions {
   border-color: transparent;
   background-color: transparent;
   color: var(--pencil);
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 
 .topbar-meta {
@@ -541,10 +557,40 @@ dialog {
   border-radius: 1.25rem;
   background: var(--felt-raised);
   color: var(--board);
+  transition:
+    opacity 200ms var(--ease-out),
+    scale 200ms var(--ease-out),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+dialog:not([open]) {
+  opacity: 0;
+  scale: 0.96;
+  transition-duration: 150ms;
 }
 
 dialog::backdrop {
   background: oklch(0.12 0.02 158 / 0.75);
+  transition:
+    opacity 200ms var(--ease-out),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+
+dialog:not([open])::backdrop {
+  opacity: 0;
+  transition-duration: 150ms;
+}
+
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    scale: 0.96;
+  }
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
 }
 
 dialog h2 {
