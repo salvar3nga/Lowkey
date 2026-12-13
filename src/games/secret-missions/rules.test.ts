@@ -203,6 +203,10 @@ describe.each([
   ['English', tasksEn],
   ['German', tasksDe],
 ])('the %s task list', (_language, tasks) => {
+  test('has at least 20 different tasks', () => {
+    expect(new Set(tasks).size).toBeGreaterThanOrEqual(20);
+  });
+
   test.each(tasks)('names the target in "%s"', (task) => {
     expect(task).toContain('{target}');
   });

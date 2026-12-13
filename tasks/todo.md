@@ -82,7 +82,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass once
 
 ## Phase 3: Finish
 
-- [ ] **12. Task language per round** (M)
+- [x] **12. Task language per round** (M)
   - Done when: the host picks English or German before starting; tasks come from that list; each list has at least 20 tasks written by the owner, each containing `{target}`.
   - Verify: unit test for the `{target}` rule; start a round in each language.
   - Files: `tasks.en.ts`, `tasks.de.ts`, `rules.test.ts`, `src/client/LobbyScreen.tsx`, `src/room/room.ts`
