@@ -1,5 +1,5 @@
 import { useId, useRef } from 'react';
-import { en } from './i18n/en';
+import { useI18n } from './i18n';
 
 interface ConfirmButtonProps {
   label: string;
@@ -11,6 +11,7 @@ interface ConfirmButtonProps {
 }
 
 export function ConfirmButton(props: ConfirmButtonProps) {
+  const { text } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const questionId = useId();
 
@@ -27,7 +28,7 @@ export function ConfirmButton(props: ConfirmButtonProps) {
         <h2 id={questionId}>{props.question}</h2>
         <p>{props.warning}</p>
         <form method="dialog">
-          <button>{en.cancel}</button>
+          <button>{text.cancel}</button>
           <button onClick={props.onConfirm}>{props.confirmLabel}</button>
         </form>
       </dialog>

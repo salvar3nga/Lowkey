@@ -88,7 +88,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass once
   - Files: `tasks.en.ts`, `tasks.de.ts`, `rules.test.ts`, `src/client/LobbyScreen.tsx`, `src/room/room.ts`
   - Depends on: 11
 
-- [ ] **13. German menus** (M)
+- [x] **13. German menus** (M)
   - Done when: the language follows the phone, falls back to English and can be switched; a missing German string fails `pnpm typecheck`.
   - Verify: `pnpm typecheck`; view every screen in German.
   - Files: `src/client/i18n/de.ts`, `src/client/i18n/index.ts`, `src/client/App.tsx`

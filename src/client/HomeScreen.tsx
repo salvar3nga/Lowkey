@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { MAX_NAME_LENGTH, ROOM_CODE_LENGTH, type Admission } from '../shared/protocol';
-import { en } from './i18n/en';
+import { useI18n } from './i18n';
 import { codeFromSearch, toRoomCode } from './invite';
 import { enterRoom, type EnterFailure } from './useRoom';
 
@@ -10,6 +10,7 @@ interface HomeScreenProps {
 }
 
 export function HomeScreen({ onEnter, rejection }: HomeScreenProps) {
+  const { text } = useI18n();
   const [name, setName] = useState('');
   const [code, setCode] = useState(() => codeFromSearch(location.search));
   const [error, setError] = useState(rejection);
@@ -37,10 +38,10 @@ export function HomeScreen({ onEnter, rejection }: HomeScreenProps) {
 
   return (
     <main>
-      <h1>{en.appName}</h1>
+      <h1>{text.appName}</h1>
       <form onSubmit={join}>
         <label>
-          {en.nameLabel}
+          {text.nameLabel}
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -49,7 +50,7 @@ export function HomeScreen({ onEnter, rejection }: HomeScreenProps) {
           />
         </label>
         <label>
-          {en.codeLabel}
+          {text.codeLabel}
           <input
             value={code}
             onChange={(event) => setCode(toRoomCode(event.target.value))}
@@ -58,13 +59,13 @@ export function HomeScreen({ onEnter, rejection }: HomeScreenProps) {
           />
         </label>
         <button type="submit" disabled={!canJoin}>
-          {en.join}
+          {text.join}
         </button>
         <button type="button" disabled={!canCreate} onClick={() => void enter()}>
-          {en.create}
+          {text.create}
         </button>
       </form>
-      {error && <p role="alert">{en.errors[error]}</p>}
+      {error && <p role="alert">{text.errors[error]}</p>}
     </main>
   );
 }

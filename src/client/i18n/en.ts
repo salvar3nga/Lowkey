@@ -23,6 +23,7 @@ export const en = {
   codeLabel: 'Room code',
   join: 'Join room',
   create: 'Create a new room',
+  menuLanguage: 'Language',
   connecting: 'Connecting…',
   reconnecting: 'Connection lost. Reconnecting…',
   roomTitle: (code: string) => `Room ${code}`,
