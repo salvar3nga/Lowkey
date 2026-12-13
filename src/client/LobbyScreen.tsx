@@ -16,7 +16,6 @@ export function LobbyScreen({ room, isConnected, onStart }: LobbyScreenProps) {
   return (
     <main>
       <h1>{en.roomTitle(room.code)}</h1>
-      {!isConnected && <p role="status">{en.reconnecting}</p>}
       <p>
         {en.invite} <a href={link}>{link}</a>
       </p>

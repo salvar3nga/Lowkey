@@ -10,6 +10,16 @@ export interface Mission {
 
 export type Missions = Record<PlayerId, Mission>;
 
+export interface Round {
+  missions: Missions;
+  scores: Record<PlayerId, number>;
+  out: PlayerId[];
+}
+
+export function startRound(playerIds: PlayerId[], tasks: string[], random: Random): Round {
+  return { missions: dealMissions(playerIds, tasks, random), scores: {}, out: [] };
+}
+
 export function dealMissions(playerIds: PlayerId[], tasks: string[], random: Random): Missions {
   const order = shuffle(playerIds, random);
   const shuffledTasks = shuffle(tasks, random);
@@ -22,6 +32,33 @@ export function dealMissions(playerIds: PlayerId[], tasks: string[], random: Ran
       },
     ]),
   );
+}
+
+export function eliminate(round: Round, caught: PlayerId): Round {
+  const missions = handOver(round.missions, caught);
+  if (!missions) return round;
+
+  const hunter = hunterOf(round.missions, caught);
+  return {
+    missions,
+    scores: { ...round.scores, [hunter]: (round.scores[hunter] ?? 0) + 1 },
+    out: [...round.out, caught],
+  };
+}
+
+function handOver(missions: Missions, gone: PlayerId) {
+  const { [gone]: inherited, ...rest } = missions;
+  if (!inherited) return null;
+
+  const hunter = hunterOf(missions, gone);
+  // With two players left, the inherited target is the hunter, so the hunter is the last one standing.
+  if (inherited.target === hunter) delete rest[hunter];
+  else rest[hunter] = inherited;
+  return rest;
+}
+
+function hunterOf(missions: Missions, target: PlayerId) {
+  return Object.keys(missions).find((hunter) => missions[hunter]!.target === target)!;
 }
 
 function shuffle<T>(items: T[], random: Random) {

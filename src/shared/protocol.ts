@@ -12,6 +12,7 @@ export const enterRoomRequest = z.object({
 export const clientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('hello'), token: z.string() }),
   z.object({ type: z.literal('start') }),
+  z.object({ type: z.literal('caught') }),
 ]);
 export type ClientMessage = z.infer<typeof clientMessage>;
 
@@ -22,6 +23,7 @@ export type ErrorReason =
   | 'round-running'
   | 'not-host'
   | 'too-few-players'
+  | 'no-mission'
   | 'unknown-room'
   | 'unknown-token'
   | 'invalid-message';
@@ -32,6 +34,7 @@ export interface RoomView {
   players: { id: string; name: string; isHost: boolean }[];
   phase: 'lobby' | 'running';
   mission: { target: string; task: string } | null;
+  isOut: boolean;
 }
 
 export type ServerMessage =

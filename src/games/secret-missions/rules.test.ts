@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'vitest';
-import { dealMissions, type Missions, type Random } from './rules';
+import {
+  dealMissions,
+  eliminate,
+  startRound,
+  type Missions,
+  type Random,
+  type Round,
+} from './rules';
 
 function seededRandom(seed: number): Random {
   let state = seed;
@@ -27,9 +34,9 @@ function followTargets(missions: Missions, start: string) {
   return visited;
 }
 
-describe('dealing missions', () => {
-  const counts = Array.from({ length: 18 }, (_, i) => i + 3);
+const counts = Array.from({ length: 18 }, (_, i) => i + 3);
 
+describe('dealing missions', () => {
   test.each(counts)('%i players form one single loop', (count) => {
     for (let seed = 1; seed <= 20; seed++) {
       const players = playerIds(count);
@@ -68,5 +75,88 @@ describe('dealing missions', () => {
     );
 
     expect(loops.size).toBeGreaterThan(1);
+  });
+});
+
+function roundOf(missions: Missions): Round {
+  return { missions, scores: {}, out: [] };
+}
+
+const threeInALoop = roundOf({
+  ana: { target: 'ben', task: 'Task A' },
+  ben: { target: 'cleo', task: 'Task B' },
+  cleo: { target: 'ana', task: 'Task C' },
+});
+
+describe('starting a round', () => {
+  test('deals missions with no scores and nobody out', () => {
+    const round = startRound(playerIds(3), taskList(3), seededRandom(1));
+
+    expect(Object.keys(round.missions)).toHaveLength(3);
+    expect(round.scores).toEqual({});
+    expect(round.out).toEqual([]);
+  });
+});
+
+describe('being caught', () => {
+  test("gives the hunter the caught player's mission and one point", () => {
+    const round = eliminate(threeInALoop, 'ben');
+
+    expect(round.missions).toEqual({
+      ana: { target: 'cleo', task: 'Task B' },
+      cleo: { target: 'ana', task: 'Task C' },
+    });
+    expect(round.scores).toEqual({ ana: 1 });
+    expect(round.out).toEqual(['ben']);
+  });
+
+  test('adds up points for the same hunter', () => {
+    const fourInALoop = roundOf({
+      ana: { target: 'ben', task: 'Task A' },
+      ben: { target: 'cleo', task: 'Task B' },
+      cleo: { target: 'dan', task: 'Task C' },
+      dan: { target: 'ana', task: 'Task D' },
+    });
+
+    const round = eliminate(eliminate(fourInALoop, 'ben'), 'cleo');
+
+    expect(round.missions.ana).toEqual({ target: 'dan', task: 'Task C' });
+    expect(round.scores).toEqual({ ana: 2 });
+  });
+
+  test('leaves the last player standing with no mission', () => {
+    const round = eliminate(eliminate(threeInALoop, 'ben'), 'cleo');
+
+    expect(round.missions).toEqual({});
+    expect(round.scores).toEqual({ ana: 2 });
+    expect(round.out).toEqual(['ben', 'cleo']);
+  });
+
+  test('changes nothing for a player without a mission', () => {
+    const round = eliminate(threeInALoop, 'ben');
+
+    expect(eliminate(round, 'ben')).toBe(round);
+  });
+
+  test('does not change the round it is given', () => {
+    const before = structuredClone(threeInALoop);
+
+    eliminate(threeInALoop, 'ben');
+
+    expect(threeInALoop).toEqual(before);
+  });
+
+  test.each(counts)('keeps one loop with %i players until one is left', (count) => {
+    const random = seededRandom(count);
+    let round = startRound(playerIds(count), taskList(30), random);
+
+    for (let remaining = count; remaining > 1; remaining--) {
+      const players = Object.keys(round.missions);
+      expect(followTargets(round.missions, players[0]!).toSorted()).toEqual(players.toSorted());
+      round = eliminate(round, players[Math.floor(random() * players.length)]!);
+    }
+
+    expect(round.missions).toEqual({});
+    expect(round.out).toHaveLength(count - 1);
   });
 });

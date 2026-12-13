@@ -150,6 +150,18 @@ function roomOf(message: ServerMessage) {
 }
 
 const START = JSON.stringify({ type: 'start' });
+const CAUGHT = JSON.stringify({ type: 'caught' });
+
+async function runningRound(...names: string[]) {
+  const lobby = await lobbyOf(...names);
+  lobby.sockets[0]!.send(START);
+  const views = await nextViews(lobby.sockets);
+  return { ...lobby, views };
+}
+
+function nextViews(sockets: Awaited<ReturnType<typeof openSocket>>[]) {
+  return Promise.all(sockets.map(async (socket) => roomOf(await socket.next())));
+}
 
 describe('starting a round', () => {
   test('deals each player one mission, forming a single loop', async () => {
@@ -174,7 +186,9 @@ describe('starting a round', () => {
     const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
 
     sockets[0]!.send(START);
-    await Promise.all(sockets.map((socket) => socket.next()));
+    await nextViews(sockets);
+    sockets[1]!.send(CAUGHT);
+    await nextViews(sockets);
 
     for (const socket of sockets) {
       for (const message of socket.received()) {
@@ -243,6 +257,48 @@ describe('starting a round', () => {
     const message = await (await connect(await createRoom('Ana'))).next();
 
     expect(roomOf(message)).toMatchObject({ phase: 'lobby', mission: null });
+  });
+});
+
+describe('being caught', () => {
+  test("hands the caught player's mission to their hunter", async () => {
+    const { sockets, views } = await runningRound('Ana', 'Ben', 'Cleo');
+    const hunter = views.findIndex((view) => view.mission?.target === views[1]!.you);
+
+    sockets[1]!.send(CAUGHT);
+    const after = await nextViews(sockets);
+
+    expect(after[1]).toMatchObject({ phase: 'running', mission: null, isOut: true });
+    expect(after[hunter]!.mission).toEqual(views[1]!.mission);
+  });
+
+  test('leaves the last player standing with no mission', async () => {
+    const { sockets } = await runningRound('Ana', 'Ben', 'Cleo');
+    sockets[1]!.send(CAUGHT);
+    await nextViews(sockets);
+
+    sockets[2]!.send(CAUGHT);
+    const after = await nextViews(sockets);
+
+    expect(after[0]).toMatchObject({ phase: 'running', mission: null, isOut: false });
+  });
+
+  test('is refused to a player who is already out', async () => {
+    const { sockets } = await runningRound('Ana', 'Ben', 'Cleo');
+    sockets[1]!.send(CAUGHT);
+    await nextViews(sockets);
+
+    sockets[1]!.send(CAUGHT);
+
+    expect(await sockets[1]!.next()).toEqual({ type: 'error', reason: 'no-mission' });
+  });
+
+  test('is refused in the lobby', async () => {
+    const { sockets } = await lobbyOf('Ana');
+
+    sockets[0]!.send(CAUGHT);
+
+    expect(await sockets[0]!.next()).toEqual({ type: 'error', reason: 'no-mission' });
   });
 });
 

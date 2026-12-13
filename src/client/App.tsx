@@ -30,13 +30,14 @@ export function App() {
 }
 
 function RoomScreen(props: { admission: Admission; onRejected: (reason: ErrorReason) => void }) {
-  const { room, isConnected, problem, start } = useRoom(props.admission, props.onRejected);
+  const { room, isConnected, problem, start, caught } = useRoom(props.admission, props.onRejected);
 
   if (!room) return <p role="status">{en.connecting}</p>;
   return (
     <>
+      {!isConnected && <p role="status">{en.reconnecting}</p>}
       {room.phase === 'running' ? (
-        <MissionScreen room={room} />
+        <MissionScreen room={room} isConnected={isConnected} onCaught={caught} />
       ) : (
         <LobbyScreen room={room} isConnected={isConnected} onStart={start} />
       )}

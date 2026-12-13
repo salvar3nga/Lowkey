@@ -1,5 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
-import { dealMissions } from '../games/secret-missions/rules';
+import { eliminate, startRound } from '../games/secret-missions/rules';
 import { tasksEn } from '../games/secret-missions/tasks.en';
 import {
   clientMessage,
@@ -56,7 +56,8 @@ export class Room extends DurableObject<Env> {
 
     const connection = socket.deserializeAttachment() as Connection | null;
     if (!connection) return send(socket, errorMessage('unknown-token'));
-    this.start(socket, room, connection.playerId);
+    if (message.type === 'start') this.start(socket, room, connection.playerId);
+    else this.caught(socket, room, connection.playerId);
   }
 
   private greet(socket: WebSocket, room: RoomState, token: string) {
@@ -72,7 +73,15 @@ export class Room extends DurableObject<Env> {
     if (problem) return send(socket, errorMessage(problem));
 
     const playerIds = room.players.map((player) => player.id);
-    room.round = { missions: dealMissions(playerIds, tasksEn, Math.random) };
+    room.round = startRound(playerIds, tasksEn, Math.random);
+    this.save(room);
+    this.broadcast(room);
+  }
+
+  private caught(socket: WebSocket, room: RoomState, playerId: string) {
+    if (!room.round?.missions[playerId]) return send(socket, errorMessage('no-mission'));
+
+    room.round = eliminate(room.round, playerId);
     this.save(room);
     this.broadcast(room);
   }

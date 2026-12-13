@@ -57,7 +57,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass once
   - Files: `src/room/room.ts`, `src/room/view.ts`, `src/room/room.test.ts`, `src/client/MissionScreen.tsx`, `src/shared/protocol.ts`
   - Depends on: 5, 7
 
-- [ ] **9. "I've been got"** (M)
+- [x] **9. "I've been got"** (M)
   - Done when: after confirming a dialog, the caught player is out and the hunter gets their mission and one point; the last player standing has no mission.
   - Verify: unit tests for the handover; room test; play it in three windows.
   - Files: `rules.ts`, `rules.test.ts`, `src/room/room.ts`, `src/client/MissionScreen.tsx`

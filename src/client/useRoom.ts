@@ -87,7 +87,13 @@ export function useRoom(admission: Admission, onRejected: (reason: ErrorReason) 
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
   }
 
-  return { room, isConnected, problem, start: () => send({ type: 'start' }) };
+  return {
+    room,
+    isConnected,
+    problem,
+    start: () => send({ type: 'start' }),
+    caught: () => send({ type: 'caught' }),
+  };
 }
 
 function socketUrl(code: string) {

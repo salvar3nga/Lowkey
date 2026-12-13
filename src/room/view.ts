@@ -10,5 +10,6 @@ export function viewFor(room: RoomState, playerId: string): RoomView {
     players: room.players.map(({ id, name }) => ({ id, name, isHost: id === room.hostId })),
     phase: room.round ? 'running' : 'lobby',
     mission: mission ? { target: mission.target, task: mission.task } : null,
+    isOut: room.round?.out.includes(playerId) ?? false,
   };
 }

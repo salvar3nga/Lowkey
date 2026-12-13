@@ -1,4 +1,4 @@
-import type { Missions } from '../games/secret-missions/rules';
+import type { Round } from '../games/secret-missions/rules';
 import { MAX_PLAYERS, MIN_PLAYERS } from '../shared/protocol';
 
 export interface Player {
@@ -11,7 +11,7 @@ export interface RoomState {
   code: string;
   hostId: string;
   players: Player[];
-  round?: { missions: Missions };
+  round?: Round;
 }
 
 export function createPlayer(name: string): Player {
