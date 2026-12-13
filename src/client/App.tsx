@@ -1,22 +1,36 @@
 import { useState } from 'react';
-import type { Admission } from '../shared/protocol';
+import type { Admission, ErrorReason } from '../shared/protocol';
 import { HomeScreen } from './HomeScreen';
 import { en } from './i18n/en';
+import { forgetIdentity, restoreIdentity, saveIdentity } from './identity';
 import { inviteUrl } from './invite';
 import { LobbyScreen } from './LobbyScreen';
 import { useRoom } from './useRoom';
 
 export function App() {
-  const [admission, setAdmission] = useState<Admission>();
-  const { room, error } = useRoom(admission);
+  const [admission, setAdmission] = useState(restoreIdentity);
+  const [rejection, setRejection] = useState<ErrorReason>();
 
-  function enterLobby(next: Admission) {
+  function enter(next: Admission) {
+    saveIdentity(next);
     history.replaceState(null, '', inviteUrl(location.origin, next.code));
+    setRejection(undefined);
     setAdmission(next);
   }
 
-  if (!admission) return <HomeScreen onEnter={enterLobby} />;
-  if (error) return <p role="alert">{en.errors[error]}</p>;
+  function reject(reason: ErrorReason) {
+    forgetIdentity();
+    setRejection(reason);
+    setAdmission(undefined);
+  }
+
+  if (!admission) return <HomeScreen onEnter={enter} rejection={rejection} />;
+  return <RoomScreen admission={admission} onRejected={reject} />;
+}
+
+function RoomScreen(props: { admission: Admission; onRejected: (reason: ErrorReason) => void }) {
+  const { room, isConnected } = useRoom(props.admission, props.onRejected);
+
   if (!room) return <p role="status">{en.connecting}</p>;
-  return <LobbyScreen room={room} />;
+  return <LobbyScreen room={room} isConnected={isConnected} />;
 }

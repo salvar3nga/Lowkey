@@ -17,6 +17,7 @@ export const en = {
   join: 'Join room',
   create: 'Create a new room',
   connecting: 'Connecting…',
+  reconnecting: 'Connection lost. Reconnecting…',
   roomTitle: (code: string) => `Room ${code}`,
   invite: 'Invite others with this link:',
   playersTitle: (count: number) => `Players (${count})`,

@@ -27,7 +27,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass once
   - Files: `src/client/App.tsx`, `src/client/HomeScreen.tsx`, `src/client/LobbyScreen.tsx`, `src/client/useRoom.ts`, `src/client/i18n/en.ts`
   - Depends on: 3
 
-- [ ] **5. Survive reloads and locked phones** (M)
+- [x] **5. Survive reloads and locked phones** (M)
   - Done when: the token is kept in `localStorage`; reloading restores the same player; the app reconnects when it becomes visible again; a wrong token is rejected.
   - Verify: room test for reconnect; reload a browser window.
   - Files: `src/client/useRoom.ts`, `src/client/identity.ts`, `src/room/room.ts`, `src/room/room.test.ts`

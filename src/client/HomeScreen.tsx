@@ -4,10 +4,15 @@ import { en } from './i18n/en';
 import { codeFromSearch, toRoomCode } from './invite';
 import { enterRoom, type EnterFailure } from './useRoom';
 
-export function HomeScreen({ onEnter }: { onEnter: (admission: Admission) => void }) {
+interface HomeScreenProps {
+  onEnter: (admission: Admission) => void;
+  rejection?: EnterFailure;
+}
+
+export function HomeScreen({ onEnter, rejection }: HomeScreenProps) {
   const [name, setName] = useState('');
   const [code, setCode] = useState(() => codeFromSearch(location.search));
-  const [error, setError] = useState<EnterFailure>();
+  const [error, setError] = useState(rejection);
   const [isEntering, setIsEntering] = useState(false);
 
   const canCreate = name.trim() !== '' && !isEntering;

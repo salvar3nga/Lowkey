@@ -130,6 +130,27 @@ describe('joining a room', () => {
   });
 });
 
+describe('reconnecting', () => {
+  test('a new connection with the same token is the same player', async () => {
+    const host = await createRoom('Ana');
+    const before = await (await connect(host)).next();
+
+    const socket = await connect(host);
+
+    expect(await socket.next()).toEqual(before);
+    await joinRoom(host.code, 'Ben');
+    expect(playerNames(await socket.next())).toEqual(['Ana', 'Ben']);
+  });
+
+  test('rejects a made-up token', async () => {
+    const { code } = await createRoom('Ana');
+
+    const socket = await connect({ code, token: 'not-a-token' });
+
+    expect(await socket.next()).toEqual({ type: 'error', reason: 'unknown-token' });
+  });
+});
+
 describe('the socket', () => {
   test('refuses a token from another room', async () => {
     const mine = await createRoom('Ana');

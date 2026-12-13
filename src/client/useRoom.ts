@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import type {
   Admission,
   ClientMessage,
@@ -8,6 +8,8 @@ import type {
 } from '../shared/protocol';
 
 export type EnterFailure = ErrorReason | 'unreachable';
+
+const RETRY_DELAY_MS = 1000;
 
 export async function enterRoom(
   name: string,
@@ -22,31 +24,56 @@ export async function enterRoom(
   }
 }
 
-export function useRoom(admission: Admission | undefined) {
+export function useRoom(admission: Admission, onRejected: (reason: ErrorReason) => void) {
   const [room, setRoom] = useState<RoomView>();
-  const [error, setError] = useState<ErrorReason>();
+  const [isConnected, setIsConnected] = useState(false);
+  const reject = useEffectEvent(onRejected);
 
   useEffect(() => {
-    if (!admission) return;
+    let socket: WebSocket;
+    let retry: ReturnType<typeof setTimeout> | undefined;
 
-    const socket = new WebSocket(socketUrl(admission.code));
-    socket.onopen = () => {
-      const hello: ClientMessage = { type: 'hello', token: admission.token };
-      socket.send(JSON.stringify(hello));
-    };
-    socket.onmessage = (event) => {
-      const message = JSON.parse(event.data) as ServerMessage;
-      if (message.type === 'room') setRoom(message.room);
-      else setError(message.reason);
-    };
+    function connect() {
+      socket = new WebSocket(socketUrl(admission.code));
+      socket.onopen = () => {
+        const hello: ClientMessage = { type: 'hello', token: admission.token };
+        socket.send(JSON.stringify(hello));
+      };
+      socket.onmessage = (event) => {
+        const message = JSON.parse(event.data) as ServerMessage;
+        if (message.type === 'error') return reject(message.reason);
+        setRoom(message.room);
+        setIsConnected(true);
+      };
+      socket.onclose = () => {
+        setIsConnected(false);
+        if (document.visibilityState === 'visible') retry = setTimeout(connect, RETRY_DELAY_MS);
+      };
+    }
 
-    return () => {
+    function disconnect() {
+      clearTimeout(retry);
+      socket.onclose = null;
       socket.onmessage = null;
       socket.close();
+    }
+
+    // A phone that was locked can hold a socket that looks open but is dead, so always start over.
+    function reconnectWhenVisible() {
+      if (document.visibilityState !== 'visible') return;
+      disconnect();
+      connect();
+    }
+
+    connect();
+    document.addEventListener('visibilitychange', reconnectWhenVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', reconnectWhenVisible);
+      disconnect();
     };
   }, [admission]);
 
-  return { room, error };
+  return { room, isConnected };
 }
 
 function socketUrl(code: string) {
