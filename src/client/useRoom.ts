@@ -93,6 +93,8 @@ export function useRoom(admission: Admission, onRejected: (reason: ErrorReason) 
     problem,
     start: () => send({ type: 'start' }),
     caught: () => send({ type: 'caught' }),
+    end: () => send({ type: 'end' }),
+    newRound: () => send({ type: 'new-round' }),
   };
 }
 

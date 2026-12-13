@@ -7,7 +7,15 @@ import {
   type ErrorReason,
   type ServerMessage,
 } from '../shared/protocol';
-import { admissionProblem, createPlayer, startProblem, type RoomState } from './lobby';
+import {
+  admissionProblem,
+  createPlayer,
+  endProblem,
+  newRoundProblem,
+  phaseOf,
+  startProblem,
+  type RoomState,
+} from './lobby';
 import { viewFor } from './view';
 
 type JoinResult = Admission | { error: ErrorReason };
@@ -56,8 +64,16 @@ export class Room extends DurableObject<Env> {
 
     const connection = socket.deserializeAttachment() as Connection | null;
     if (!connection) return send(socket, errorMessage('unknown-token'));
-    if (message.type === 'start') this.start(socket, room, connection.playerId);
-    else this.caught(socket, room, connection.playerId);
+    switch (message.type) {
+      case 'start':
+        return this.start(socket, room, connection.playerId);
+      case 'caught':
+        return this.caught(socket, room, connection.playerId);
+      case 'end':
+        return this.end(socket, room, connection.playerId);
+      case 'new-round':
+        return this.newRound(socket, room, connection.playerId);
+    }
   }
 
   private greet(socket: WebSocket, room: RoomState, token: string) {
@@ -79,9 +95,30 @@ export class Room extends DurableObject<Env> {
   }
 
   private caught(socket: WebSocket, room: RoomState, playerId: string) {
-    if (!room.round?.missions[playerId]) return send(socket, errorMessage('no-mission'));
+    if (phaseOf(room) !== 'running' || !room.round?.missions[playerId]) {
+      return send(socket, errorMessage('no-mission'));
+    }
 
     room.round = eliminate(room.round, playerId);
+    this.save(room);
+    this.broadcast(room);
+  }
+
+  private end(socket: WebSocket, room: RoomState, playerId: string) {
+    const problem = endProblem(room, playerId);
+    if (problem) return send(socket, errorMessage(problem));
+
+    room.isRoundOver = true;
+    this.save(room);
+    this.broadcast(room);
+  }
+
+  private newRound(socket: WebSocket, room: RoomState, playerId: string) {
+    const problem = newRoundProblem(room, playerId);
+    if (problem) return send(socket, errorMessage(problem));
+
+    delete room.round;
+    delete room.isRoundOver;
     this.save(room);
     this.broadcast(room);
   }

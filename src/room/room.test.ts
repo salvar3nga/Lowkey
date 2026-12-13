@@ -151,6 +151,8 @@ function roomOf(message: ServerMessage) {
 
 const START = JSON.stringify({ type: 'start' });
 const CAUGHT = JSON.stringify({ type: 'caught' });
+const END = JSON.stringify({ type: 'end' });
+const NEW_ROUND = JSON.stringify({ type: 'new-round' });
 
 async function runningRound(...names: string[]) {
   const lobby = await lobbyOf(...names);
@@ -299,6 +301,110 @@ describe('being caught', () => {
     sockets[0]!.send(CAUGHT);
 
     expect(await sockets[0]!.next()).toEqual({ type: 'error', reason: 'no-mission' });
+  });
+});
+
+async function endedRound(...names: string[]) {
+  const round = await runningRound(...names);
+  round.sockets[0]!.send(END);
+  const results = await nextViews(round.sockets);
+  return { ...round, results };
+}
+
+describe('ending a round', () => {
+  test('shows everyone the scores, winners and unfinished missions', async () => {
+    const { sockets, views } = await runningRound('Ana', 'Ben', 'Cleo');
+    const hunter = views.find((view) => view.mission?.target === views[1]!.you)!;
+    sockets[1]!.send(CAUGHT);
+    const caught = await nextViews(sockets);
+
+    sockets[0]!.send(END);
+    const after = await nextViews(sockets);
+
+    const expectedUnfinished = caught
+      .filter((view) => view.mission)
+      .map((view) => ({ hunter: view.you, ...view.mission }));
+    for (const view of after) {
+      expect(view).toMatchObject({ phase: 'ended', mission: null });
+      expect(view.results!.winners).toEqual([hunter.you]);
+      expect(view.results!.scores).toEqual(
+        views.map((player) => ({ id: player.you, eliminations: player === hunter ? 1 : 0 })),
+      );
+      expect(view.results!.unfinished.toSorted((a, b) => a.hunter.localeCompare(b.hunter))).toEqual(
+        expectedUnfinished.toSorted((a, b) => a.hunter.localeCompare(b.hunter)),
+      );
+    }
+  });
+
+  test('is refused to anyone but the host', async () => {
+    const { sockets } = await runningRound('Ana', 'Ben', 'Cleo');
+
+    sockets[1]!.send(END);
+
+    expect(await sockets[1]!.next()).toEqual({ type: 'error', reason: 'not-host' });
+  });
+
+  test('is refused in the lobby', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+
+    sockets[0]!.send(END);
+
+    expect(await sockets[0]!.next()).toEqual({ type: 'error', reason: 'round-not-running' });
+  });
+
+  test('stops players from being caught', async () => {
+    const { sockets } = await endedRound('Ana', 'Ben', 'Cleo');
+
+    sockets[1]!.send(CAUGHT);
+
+    expect(await sockets[1]!.next()).toEqual({ type: 'error', reason: 'no-mission' });
+  });
+
+  test('keeps the room closed to new players', async () => {
+    const { admissions } = await endedRound('Ana', 'Ben', 'Cleo');
+
+    const response = await post(`/api/rooms/${admissions[0]!.code}/players`, { name: 'Dan' });
+
+    expect(await response.json()).toEqual({ error: 'round-running' });
+  });
+});
+
+describe('starting a new round', () => {
+  test('returns everyone to the lobby with scores reset', async () => {
+    const { sockets } = await runningRound('Ana', 'Ben', 'Cleo');
+    sockets[1]!.send(CAUGHT);
+    await nextViews(sockets);
+    sockets[0]!.send(END);
+    await nextViews(sockets);
+
+    sockets[0]!.send(NEW_ROUND);
+    const lobby = await nextViews(sockets);
+    sockets[0]!.send(START);
+    await nextViews(sockets);
+    sockets[0]!.send(END);
+    const results = await nextViews(sockets);
+
+    for (const view of lobby) {
+      expect(view).toMatchObject({ phase: 'lobby', mission: null, isOut: false, results: null });
+    }
+    expect(results[0]!.results!.scores.map((score) => score.eliminations)).toEqual([0, 0, 0]);
+    expect(results[0]!.results!.winners).toEqual([]);
+  });
+
+  test('is refused to anyone but the host', async () => {
+    const { sockets } = await endedRound('Ana', 'Ben', 'Cleo');
+
+    sockets[1]!.send(NEW_ROUND);
+
+    expect(await sockets[1]!.next()).toEqual({ type: 'error', reason: 'not-host' });
+  });
+
+  test('is refused while a round is running', async () => {
+    const { sockets } = await runningRound('Ana', 'Ben', 'Cleo');
+
+    sockets[0]!.send(NEW_ROUND);
+
+    expect(await sockets[0]!.next()).toEqual({ type: 'error', reason: 'round-not-ended' });
   });
 });
 

@@ -63,7 +63,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass once
   - Files: `rules.ts`, `rules.test.ts`, `src/room/room.ts`, `src/client/MissionScreen.tsx`
   - Depends on: 8
 
-- [ ] **10. End round, results, new round** (M)
+- [x] **10. End round, results, new round** (M)
   - Done when: only the host can end; everyone sees scores, winners with ties shared, and unfinished missions; a new round returns to the lobby with scores reset.
   - Verify: unit tests for winners; room tests for permissions.
   - Files: `rules.ts`, `rules.test.ts`, `src/room/room.ts`, `src/client/ResultsScreen.tsx`

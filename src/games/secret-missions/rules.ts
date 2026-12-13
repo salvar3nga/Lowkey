@@ -46,6 +46,11 @@ export function eliminate(round: Round, caught: PlayerId): Round {
   };
 }
 
+export function winners(scores: Record<PlayerId, number>): PlayerId[] {
+  const best = Math.max(0, ...Object.values(scores));
+  return Object.keys(scores).filter((player) => best > 0 && scores[player] === best);
+}
+
 function handOver(missions: Missions, gone: PlayerId) {
   const { [gone]: inherited, ...rest } = missions;
   if (!inherited) return null;

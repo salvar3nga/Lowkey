@@ -1,6 +1,7 @@
 import { MIN_PLAYERS, type RoomView } from '../shared/protocol';
 import { en } from './i18n/en';
 import { inviteUrl } from './invite';
+import { isHost } from './players';
 
 interface LobbyScreenProps {
   room: RoomView;
@@ -10,7 +11,6 @@ interface LobbyScreenProps {
 
 export function LobbyScreen({ room, isConnected, onStart }: LobbyScreenProps) {
   const link = inviteUrl(location.origin, room.code);
-  const isHost = room.players.some((player) => player.id === room.you && player.isHost);
   const hasEnoughPlayers = room.players.length >= MIN_PLAYERS;
 
   return (
@@ -29,13 +29,13 @@ export function LobbyScreen({ room, isConnected, onStart }: LobbyScreenProps) {
           </li>
         ))}
       </ul>
-      {isHost && hasEnoughPlayers && (
+      {isHost(room) && hasEnoughPlayers && (
         <button type="button" disabled={!isConnected} onClick={onStart}>
           {en.start}
         </button>
       )}
       {!hasEnoughPlayers && <p>{en.waitingForPlayers(MIN_PLAYERS)}</p>}
-      {!isHost && hasEnoughPlayers && <p>{en.waitingForHost}</p>}
+      {!isHost(room) && hasEnoughPlayers && <p>{en.waitingForHost}</p>}
     </main>
   );
 }

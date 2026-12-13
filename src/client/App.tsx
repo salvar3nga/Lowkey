@@ -6,6 +6,7 @@ import { forgetIdentity, restoreIdentity, saveIdentity } from './identity';
 import { inviteUrl } from './invite';
 import { LobbyScreen } from './LobbyScreen';
 import { MissionScreen } from './MissionScreen';
+import { ResultsScreen } from './ResultsScreen';
 import { useRoom } from './useRoom';
 
 export function App() {
@@ -30,16 +31,28 @@ export function App() {
 }
 
 function RoomScreen(props: { admission: Admission; onRejected: (reason: ErrorReason) => void }) {
-  const { room, isConnected, problem, start, caught } = useRoom(props.admission, props.onRejected);
+  const { room, isConnected, problem, start, caught, end, newRound } = useRoom(
+    props.admission,
+    props.onRejected,
+  );
 
   if (!room) return <p role="status">{en.connecting}</p>;
   return (
     <>
       {!isConnected && <p role="status">{en.reconnecting}</p>}
-      {room.phase === 'running' ? (
-        <MissionScreen room={room} isConnected={isConnected} onCaught={caught} />
-      ) : (
+      {room.phase === 'lobby' && (
         <LobbyScreen room={room} isConnected={isConnected} onStart={start} />
+      )}
+      {room.phase === 'running' && (
+        <MissionScreen room={room} isConnected={isConnected} onCaught={caught} onEnd={end} />
+      )}
+      {room.results && (
+        <ResultsScreen
+          room={room}
+          results={room.results}
+          isConnected={isConnected}
+          onNewRound={newRound}
+        />
       )}
       {problem && <p role="alert">{en.errors[problem]}</p>}
     </>

@@ -1,5 +1,5 @@
 import type { Round } from '../games/secret-missions/rules';
-import { MAX_PLAYERS, MIN_PLAYERS } from '../shared/protocol';
+import { MAX_PLAYERS, MIN_PLAYERS, type Phase } from '../shared/protocol';
 
 export interface Player {
   id: string;
@@ -12,6 +12,12 @@ export interface RoomState {
   hostId: string;
   players: Player[];
   round?: Round;
+  isRoundOver?: boolean;
+}
+
+export function phaseOf(room: RoomState): Phase {
+  if (!room.round) return 'lobby';
+  return room.isRoundOver ? 'ended' : 'running';
 }
 
 export function createPlayer(name: string): Player {
@@ -29,4 +35,14 @@ export function startProblem(room: RoomState, playerId: string) {
   if (playerId !== room.hostId) return 'not-host';
   if (room.round) return 'round-running';
   return room.players.length < MIN_PLAYERS ? 'too-few-players' : null;
+}
+
+export function endProblem(room: RoomState, playerId: string) {
+  if (playerId !== room.hostId) return 'not-host';
+  return phaseOf(room) === 'running' ? null : 'round-not-running';
+}
+
+export function newRoundProblem(room: RoomState, playerId: string) {
+  if (playerId !== room.hostId) return 'not-host';
+  return phaseOf(room) === 'ended' ? null : 'round-not-ended';
 }

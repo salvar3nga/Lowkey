@@ -3,6 +3,7 @@ import {
   dealMissions,
   eliminate,
   startRound,
+  winners,
   type Missions,
   type Random,
   type Round,
@@ -158,5 +159,19 @@ describe('being caught', () => {
 
     expect(round.missions).toEqual({});
     expect(round.out).toHaveLength(count - 1);
+  });
+});
+
+describe('winners', () => {
+  test('is the player with the most points', () => {
+    expect(winners({ ana: 1, ben: 3, cleo: 2 })).toEqual(['ben']);
+  });
+
+  test('are shared on a tie', () => {
+    expect(winners({ ana: 2, ben: 1, cleo: 2 })).toEqual(['ana', 'cleo']);
+  });
+
+  test('are nobody when nobody scored', () => {
+    expect(winners({})).toEqual([]);
   });
 });

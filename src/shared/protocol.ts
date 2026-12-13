@@ -13,6 +13,8 @@ export const clientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('hello'), token: z.string() }),
   z.object({ type: z.literal('start') }),
   z.object({ type: z.literal('caught') }),
+  z.object({ type: z.literal('end') }),
+  z.object({ type: z.literal('new-round') }),
 ]);
 export type ClientMessage = z.infer<typeof clientMessage>;
 
@@ -24,17 +26,28 @@ export type ErrorReason =
   | 'not-host'
   | 'too-few-players'
   | 'no-mission'
+  | 'round-not-running'
+  | 'round-not-ended'
   | 'unknown-room'
   | 'unknown-token'
   | 'invalid-message';
+
+export type Phase = 'lobby' | 'running' | 'ended';
+
+export interface Results {
+  scores: { id: string; eliminations: number }[];
+  winners: string[];
+  unfinished: { hunter: string; target: string; task: string }[];
+}
 
 export interface RoomView {
   code: string;
   you: string;
   players: { id: string; name: string; isHost: boolean }[];
-  phase: 'lobby' | 'running';
+  phase: Phase;
   mission: { target: string; task: string } | null;
   isOut: boolean;
+  results: Results | null;
 }
 
 export type ServerMessage =
