@@ -11,7 +11,8 @@ export const de: typeof en = {
   reconnecting: 'Verbindung verloren. Verbinde neu …',
   roomTitle: (code) => `Raum ${code}`,
   invite: 'Lade andere mit diesem Link ein:',
-  playersTitle: (count) => `Mitspielende (${count})`,
+  playersTitle: 'Mitspielende',
+  playingCount: (count) => `${count} spielen mit`,
   you: 'du',
   host: 'Host',
   start: 'Runde starten',
@@ -20,6 +21,8 @@ export const de: typeof en = {
   waitingForPlayers: (minimum) => `Warte auf mindestens ${minimum} Personen.`,
   waitingForHost: 'Warte, bis der Host die Runde startet.',
   missionTitle: 'Deine Mission',
+  gameName: 'Pass the Salt',
+  flipHint: 'Tippe auf den Deckel, um deine Mission zu lesen. Er dreht sich von selbst wieder um.',
   caught: 'Mich hat’s erwischt',
   caughtQuestion: 'Wurdest du erwischt?',
   caughtWarning:

@@ -19,25 +19,34 @@ export function LobbyScreen({ room, isConnected, onStart }: LobbyScreenProps) {
 
   return (
     <main>
-      <h1>{text.roomTitle(room.code)}</h1>
-      <p>
+      <h1 className="display">{text.roomTitle(room.code)}</h1>
+      <p className="invite">
         {text.invite} <a href={link}>{link}</a>
       </p>
-      <h2>{text.playersTitle(room.players.length)}</h2>
-      <ul>
+      <h2 className="list-heading">
+        {text.playersTitle}
+        <span className="row-count">{room.players.length}</span>
+      </h2>
+      <ul className="rows">
         {room.players.map((player) => (
-          <li key={player.id}>
-            {player.name}
-            {player.id === room.you && ` (${text.you})`}
-            {player.isHost && ` (${text.host})`}
-            {player.hasLeft && ` (${text.notPlayingLabel})`}
+          <li key={player.id} className={player.hasLeft ? 'is-gone' : undefined}>
+            <span className="row-name">{player.name}</span>
+            <span className="row-meta">
+              {[
+                player.id === room.you && text.you,
+                player.isHost && text.host,
+                player.hasLeft && text.notPlayingLabel,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
           </li>
         ))}
       </ul>
       {isHost(room) && hasEnoughPlayers && (
-        <>
+        <div className="actions">
           <label>
-            {text.taskLanguage}{' '}
+            {text.taskLanguage}
             <select
               value={language}
               onChange={(event) => setLanguage(taskLanguage.parse(event.target.value))}
@@ -49,13 +58,18 @@ export function LobbyScreen({ room, isConnected, onStart }: LobbyScreenProps) {
               ))}
             </select>
           </label>
-          <button type="button" disabled={!isConnected} onClick={() => onStart(language)}>
+          <button
+            type="button"
+            className="button primary"
+            disabled={!isConnected}
+            onClick={() => onStart(language)}
+          >
             {text.start}
           </button>
-        </>
+        </div>
       )}
-      {!hasEnoughPlayers && <p>{text.waitingForPlayers(MIN_PLAYERS)}</p>}
-      {!isHost(room) && hasEnoughPlayers && <p>{text.waitingForHost}</p>}
+      {!hasEnoughPlayers && <p className="hint">{text.waitingForPlayers(MIN_PLAYERS)}</p>}
+      {!isHost(room) && hasEnoughPlayers && <p className="hint">{text.waitingForHost}</p>}
     </main>
   );
 }

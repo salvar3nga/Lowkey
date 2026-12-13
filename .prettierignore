@@ -2,6 +2,7 @@ dist
 .wrangler
 .agents
 .claude
+.impeccable
 worker-configuration.d.ts
 pnpm-lock.yaml
 skills-lock.json

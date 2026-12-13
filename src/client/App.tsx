@@ -24,6 +24,7 @@ export function App() {
   const [admission, setAdmission] = useState(restoreIdentity);
   const [rejection, setRejection] = useState<ErrorReason>();
   const [locale, setLocale] = useState(() => pickLocale(savedLocale(), navigator.languages));
+  const text = messagesFor(locale);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -54,13 +55,20 @@ export function App() {
   }
 
   return (
-    <I18nContext value={{ locale, text: messagesFor(locale) }}>
+    <I18nContext value={{ locale, text }}>
       {admission ? (
-        <RoomScreen admission={admission} onRejected={reject} onLeft={leave} />
+        <RoomScreen
+          admission={admission}
+          onRejected={reject}
+          onLeft={leave}
+          onSwitchLocale={switchLocale}
+        />
       ) : (
-        <HomeScreen onEnter={enter} rejection={rejection} />
+        <>
+          <TopBar onSwitchLocale={switchLocale} />
+          <HomeScreen onEnter={enter} rejection={rejection} />
+        </>
       )}
-      <LocaleSwitch onSwitch={switchLocale} />
     </I18nContext>
   );
 }
@@ -69,6 +77,7 @@ interface RoomScreenProps {
   admission: Admission;
   onRejected: (reason: ErrorReason) => void;
   onLeft: () => void;
+  onSwitchLocale: (locale: Locale) => void;
 }
 
 function RoomScreen(props: RoomScreenProps) {
@@ -79,10 +88,32 @@ function RoomScreen(props: RoomScreenProps) {
     props.onLeft,
   );
 
-  if (!room) return <p role="status">{text.connecting}</p>;
+  if (!room)
+    return (
+      <>
+        <TopBar onSwitchLocale={props.onSwitchLocale} isInRoom />
+        <p role="status" className="status">
+          {text.connecting}
+        </p>
+      </>
+    );
+  const playingCount = room.players.filter((player) => !player.hasLeft).length;
   return (
-    <>
-      {!isConnected && <p role="status">{text.reconnecting}</p>}
+    <div className="room game-pass-the-salt">
+      <TopBar
+        onSwitchLocale={props.onSwitchLocale}
+        isInRoom
+        roomMeta={
+          room.phase === 'lobby'
+            ? undefined
+            : `${text.roomTitle(room.code)} · ${text.playingCount(playingCount)}`
+        }
+      />
+      {!isConnected && (
+        <p role="status" className="status">
+          {text.reconnecting}
+        </p>
+      )}
       {room.phase === 'lobby' && (
         <LobbyScreen room={room} isConnected={isConnected} onStart={start} />
       )}
@@ -99,6 +130,7 @@ function RoomScreen(props: RoomScreenProps) {
       )}
       {!hasLeft(room) && (
         <ConfirmButton
+          className="button quiet"
           label={text.leave}
           question={text.leaveQuestion}
           warning={isHost(room) ? text.leaveWarningHost : text.leaveWarning}
@@ -108,6 +140,28 @@ function RoomScreen(props: RoomScreenProps) {
         />
       )}
       {problem && <p role="alert">{text.errors[problem]}</p>}
-    </>
+    </div>
+  );
+}
+
+interface TopBarProps {
+  onSwitchLocale: (locale: Locale) => void;
+  isInRoom?: boolean;
+  roomMeta?: string;
+}
+
+function TopBar({ onSwitchLocale, isInRoom, roomMeta }: TopBarProps) {
+  const { text } = useI18n();
+
+  return (
+    <header className="topbar">
+      {isInRoom && (
+        <p className="topbar-meta">
+          <span className="wordmark">{text.appName}</span>
+          {roomMeta}
+        </p>
+      )}
+      <LocaleSwitch onSwitch={onSwitchLocale} />
+    </header>
   );
 }

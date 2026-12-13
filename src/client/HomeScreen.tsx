@@ -38,7 +38,7 @@ export function HomeScreen({ onEnter, rejection }: HomeScreenProps) {
 
   return (
     <main>
-      <h1>{text.appName}</h1>
+      <h1 className="display home-title">{text.appName}</h1>
       <form onSubmit={join}>
         <label>
           {text.nameLabel}
@@ -52,20 +52,28 @@ export function HomeScreen({ onEnter, rejection }: HomeScreenProps) {
         <label>
           {text.codeLabel}
           <input
+            className="code-input"
             value={code}
             onChange={(event) => setCode(toRoomCode(event.target.value))}
             autoCapitalize="characters"
             autoComplete="off"
           />
         </label>
-        <button type="submit" disabled={!canJoin}>
-          {text.join}
-        </button>
-        <button type="button" disabled={!canCreate} onClick={() => void enter()}>
-          {text.create}
-        </button>
+        {error && <p role="alert">{text.errors[error]}</p>}
+        <div className="actions">
+          <button type="submit" className="button primary" disabled={!canJoin}>
+            {text.join}
+          </button>
+          <button
+            type="button"
+            className="button secondary"
+            disabled={!canCreate}
+            onClick={() => void enter()}
+          >
+            {text.create}
+          </button>
+        </div>
       </form>
-      {error && <p role="alert">{text.errors[error]}</p>}
     </main>
   );
 }

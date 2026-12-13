@@ -5,7 +5,7 @@ export function LocaleSwitch({ onSwitch }: { onSwitch: (locale: Locale) => void 
 
   return (
     <label>
-      {text.menuLanguage}{' '}
+      <span className="visually-hidden">{text.menuLanguage}</span>
       <select value={locale} onChange={(event) => onSwitch(event.target.value as Locale)}>
         {locales.map((option) => (
           <option key={option} value={option}>

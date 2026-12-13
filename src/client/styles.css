@@ -1,28 +1,556 @@
+@font-face {
+  font-family: 'Archivo';
+  src: url('./fonts/archivo-latin.woff2') format('woff2');
+  font-weight: 400 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
 :root {
-  color-scheme: light dark;
-  font-family: system-ui, sans-serif;
+  color-scheme: dark;
+
+  --felt: oklch(0.235 0.028 158);
+  --felt-raised: oklch(0.275 0.03 158);
+  --felt-rule: oklch(0.36 0.03 158);
+  --felt-edge: oklch(0.52 0.025 155);
+  --board: oklch(0.93 0.012 95);
+  --pencil: oklch(0.74 0.015 150);
+  --shadow: oklch(0.12 0.02 158);
+
+  /* The house ink. A game overrides these three on its own wrapper. */
+  --game-ink: var(--board);
+  --game-ink-deep: var(--felt-raised);
+  --on-game-ink: var(--felt);
+
+  --font-ui: system-ui, sans-serif;
+  --font-print: 'Archivo', system-ui, sans-serif;
+  --radius: 0.75rem;
+  --radius-mat: 1.375rem;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  font-family: var(--font-ui);
+  line-height: 1.45;
+  background: var(--felt);
+  color: var(--board);
+  overflow-wrap: anywhere;
+  caret-color: var(--board);
+}
+
+.game-pass-the-salt {
+  --game-ink: oklch(0.52 0.19 265);
+  --game-ink-deep: oklch(0.33 0.12 265);
+  --on-game-ink: var(--board);
+}
+
+::selection {
+  background: var(--game-ink);
+  color: var(--on-game-ink);
 }
 
 body {
-  max-width: 24rem;
-  margin: 0 auto;
-  padding: 1rem;
-  overflow-wrap: anywhere;
+  margin: 0;
 }
 
-form,
+#root {
+  box-sizing: border-box;
+  max-width: 24rem;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.room,
+main,
+main > form {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--board);
+  outline-offset: 3px;
+}
+
+/* Type */
+
+.display {
+  font-family: var(--font-print);
+  font-stretch: 125%;
+  font-weight: 900;
+  font-size: 2.5rem;
+  line-height: 0.95;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.label {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--pencil);
+}
+
+h2 {
+  margin-top: 0.75rem;
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+
+.list-heading {
+  display: flex;
+  justify-content: space-between;
+}
+
+.winners {
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.hint {
+  color: var(--pencil);
+}
+
+.wordmark {
+  font-family: var(--font-print);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 0.875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+a {
+  color: var(--board);
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--felt-edge);
+}
+
+.invite {
+  color: var(--pencil);
+}
+
+.invite a {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--board);
+}
+
+/* Form controls. Below 16px, iOS zooms in on a focused input. */
+
 label {
   display: grid;
+  gap: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--pencil);
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+input,
+select {
+  box-sizing: border-box;
+  min-height: 3.25rem;
+  padding: 0 0.875rem;
+  border: 1.5px solid var(--felt-edge);
+  border-radius: var(--radius);
+  background: var(--felt-raised);
+  color: var(--board);
+  font-size: 1rem;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--board);
+  outline: none;
+}
+
+.code-input {
+  font-family: var(--font-print);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 1.25rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+select {
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23ebe8df' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+}
+
+/* Buttons */
+
+.actions {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+/* The keyboard covers the bottom of the screen while you type, so these follow the inputs. */
+form > .actions {
+  margin-top: 0;
+}
+
+.home-title {
+  font-size: 3.5rem;
+  margin-block: 1rem 0.5rem;
+}
+
+.button {
+  min-height: 3.25rem;
+  padding: 0.75rem 1rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius);
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    color 150ms;
+}
+
+.primary {
+  background: var(--game-ink);
+  color: var(--on-game-ink);
+}
+
+.secondary {
+  background: transparent;
+  border-color: var(--felt-edge);
+  color: var(--board);
+}
+
+.plain {
+  background: var(--board);
+  color: var(--felt);
+}
+
+.quiet {
+  min-height: 2.75rem;
+  background: none;
+  color: var(--pencil);
+  font-weight: 500;
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .primary:not(:disabled):hover {
+    background: color-mix(in oklch, var(--game-ink), white 10%);
+  }
+  .secondary:not(:disabled):hover {
+    background: var(--felt-raised);
+  }
+  .quiet:not(:disabled):hover {
+    color: var(--board);
+  }
+}
+
+/* Lists: ruled rows, counts tight right */
+
+.rows {
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--felt-rule);
+}
+
+.rows li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--felt-rule);
+}
+
+.rows.stacked li {
+  flex-direction: column;
+  align-items: flex-start;
   gap: 0.25rem;
 }
 
-form {
-  gap: 1rem;
+.row-meta,
+.row-detail {
+  color: var(--pencil);
+  font-size: 0.875rem;
 }
 
-/* Below 16px, iOS zooms in on a focused input. */
-input,
-button {
-  font: inherit;
-  padding: 0.5rem;
+.is-gone .row-name {
+  color: var(--pencil);
+  text-decoration: line-through;
+}
+
+.row-count {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tally line {
+  stroke: var(--pencil);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* The mission mat */
+
+.mat {
+  width: min(100%, 20rem);
+  aspect-ratio: 1;
+  margin: 0.5rem auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-mat);
+  background: none;
+  color: var(--board);
+  perspective: 1200px;
+  cursor: pointer;
+  transition: scale 120ms var(--ease-out);
+}
+
+.mat:active {
+  scale: 0.98;
+}
+
+.mat-turn {
+  position: relative;
+  display: block;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 650ms var(--ease-out);
+}
+
+.mat[aria-pressed='true'] .mat-turn {
+  transform: rotateY(180deg);
+}
+
+.mat-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 2.5rem 2.25rem;
+  border-radius: var(--radius-mat);
+  backface-visibility: hidden;
+  box-shadow:
+    0 2px 0 var(--shadow),
+    0 18px 30px -12px oklch(0 0 0 / 0.6);
+}
+
+.mat-face::before,
+.mat-face::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  border: 2px solid var(--board);
+}
+
+.mat-face::before {
+  inset: 0.875rem;
+  border-radius: 0.75rem;
+}
+
+.mat-face::after {
+  inset: 1.375rem;
+  border-width: 1px;
+  border-color: color-mix(in oklch, var(--board), transparent 50%);
+  border-radius: 0.5rem;
+}
+
+.mat-front {
+  background: var(--game-ink);
+}
+
+.mat-back {
+  background: var(--game-ink-deep);
+  transform: rotateY(180deg);
+}
+
+.mat-back::before {
+  border-width: 1px;
+  border-color: color-mix(in oklch, var(--board), transparent 60%);
+}
+
+.mat-back::after {
+  display: none;
+}
+
+.mat-maker {
+  font-family: var(--font-print);
+  font-stretch: 125%;
+  font-weight: 600;
+  font-size: 0.6875rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+.mat-title {
+  width: min-content;
+  overflow-wrap: normal;
+  font-family: var(--font-print);
+  font-stretch: 125%;
+  font-weight: 900;
+  font-size: 2.75rem;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+.mat-target {
+  max-width: 100%;
+  font-family: var(--font-print);
+  font-weight: 800;
+  font-size: 2rem;
+  line-height: 1.05;
+}
+
+.mat-task {
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.mat + .hint {
+  text-align: center;
+  font-size: 0.9375rem;
+  text-wrap: balance;
+}
+
+.empty-mat {
+  box-sizing: border-box;
+  width: min(100%, 20rem);
+  aspect-ratio: 1;
+  margin: 0.5rem auto 0;
+  padding: 2.5rem;
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed var(--felt-edge);
+  border-radius: var(--radius-mat);
+  color: var(--pencil);
+  font-size: 1.0625rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mat,
+  .mat-turn {
+    transition: none;
+  }
+}
+
+/* Shell */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.topbar label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+  font-size: 0.8125rem;
+}
+
+.topbar select {
+  min-height: 2.25rem;
+  padding-left: 0.5rem;
+  border-color: transparent;
+  background-color: transparent;
+  color: var(--pencil);
+  font-size: 0.875rem;
+}
+
+.topbar-meta {
+  display: grid;
+  min-width: 0;
+  color: var(--pencil);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.topbar-meta .wordmark {
+  color: var(--board);
+}
+
+.status {
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--felt-rule);
+  border-radius: var(--radius);
+  color: var(--pencil);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+[role='alert'] {
+  padding: 0.75rem 1rem;
+  border: 1.5px solid var(--board);
+  border-radius: var(--radius);
+  background: var(--felt-raised);
+}
+
+dialog {
+  box-sizing: border-box;
+  width: min(100% - 2.5rem, 22rem);
+  padding: 1.5rem;
+  border: 1.5px solid var(--felt-edge);
+  border-radius: 1.25rem;
+  background: var(--felt-raised);
+  color: var(--board);
+}
+
+dialog::backdrop {
+  background: oklch(0.12 0.02 158 / 0.75);
+}
+
+dialog h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+dialog .actions {
+  margin-top: 1.25rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

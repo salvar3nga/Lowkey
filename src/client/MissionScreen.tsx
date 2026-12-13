@@ -1,7 +1,8 @@
 import type { RoomView } from '../shared/protocol';
 import { ConfirmButton } from './ConfirmButton';
 import { useI18n, type Messages } from './i18n';
-import { hasLeft, isHost, missionText } from './players';
+import { MissionMat } from './MissionMat';
+import { hasLeft, isHost, missionText, nameOf } from './players';
 
 interface MissionScreenProps {
   room: RoomView;
@@ -16,11 +17,16 @@ export function MissionScreen({ room, isConnected, onCaught, onEnd }: MissionScr
 
   return (
     <main>
-      <h1>{text.missionTitle}</h1>
+      <h1 className="label">{text.missionTitle}</h1>
       {mission ? (
-        <>
-          <p>{missionText(room, mission)}</p>
+        <MissionMat targetName={nameOf(room, mission.target)} task={missionText(room, mission)} />
+      ) : (
+        <p className="empty-mat">{noMissionText(room, text)}</p>
+      )}
+      <div className="actions">
+        {mission && (
           <ConfirmButton
+            className="button secondary"
             label={text.caught}
             question={text.caughtQuestion}
             warning={text.caughtWarning}
@@ -28,15 +34,13 @@ export function MissionScreen({ room, isConnected, onCaught, onEnd }: MissionScr
             disabled={!isConnected}
             onConfirm={onCaught}
           />
-        </>
-      ) : (
-        <p>{noMissionText(room, text)}</p>
-      )}
-      {isHost(room) && (
-        <button type="button" disabled={!isConnected} onClick={onEnd}>
-          {text.endRound}
-        </button>
-      )}
+        )}
+        {isHost(room) && (
+          <button type="button" className="button plain" disabled={!isConnected} onClick={onEnd}>
+            {text.endRound}
+          </button>
+        )}
+      </div>
     </main>
   );
 }
