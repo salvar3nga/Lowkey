@@ -21,7 +21,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass once
   - Files: `src/shared/protocol.ts`, `src/room/room.ts`, `src/room/room.test.ts`, `src/room/worker.ts`
   - Depends on: 2
 
-- [ ] **4. Lobby screens** (M)
+- [x] **4. Lobby screens** (M)
   - Done when: a player can create a room, or join by link or code, and see the list update; all text comes from `en.ts`; errors such as a taken name or unknown code are shown.
   - Verify: two browser windows locally.
   - Files: `src/client/App.tsx`, `src/client/HomeScreen.tsx`, `src/client/LobbyScreen.tsx`, `src/client/useRoom.ts`, `src/client/i18n/en.ts`
