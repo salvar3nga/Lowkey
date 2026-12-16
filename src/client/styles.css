@@ -107,6 +107,19 @@ ul {
   color: var(--pencil);
 }
 
+.reveal {
+  display: grid;
+  gap: 0.5rem;
+  container-type: inline-size;
+}
+
+/* Place names are the longest display words. Printed narrower and scaled with the column,
+   the longest unbroken one ("Supermarket") fills at most nine tenths of the width. */
+.reveal .display {
+  font-stretch: 100%;
+  font-size: min(2.5rem, 10.5cqi);
+}
+
 h2 {
   margin-top: 0.75rem;
   font-weight: 700;
@@ -366,6 +379,11 @@ form > .actions {
 .row-detail {
   color: var(--pencil);
   font-size: 0.875rem;
+}
+
+.is-spy .row-meta {
+  color: var(--board);
+  font-weight: 650;
 }
 
 .is-gone .row-name {

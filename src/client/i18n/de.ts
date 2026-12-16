@@ -108,10 +108,8 @@ export const de: typeof en = {
     placesTitle: 'Orte',
     crossOffHint: 'Tippe auf einen Ort, um ihn durchzustreichen. Nur du siehst das.',
     spyCount: (count) => (count === 1 ? '1 Spion am Tisch' : `${count} Spione am Tisch`),
-    revealTitle: 'Lösung',
-    placeWas: (place) => `Der Ort war: ${place}.`,
-    spiesWere: (names) =>
-      `${names.length > 1 ? 'Die Spione waren' : 'Der Spion war'} ${new Intl.ListFormat('de').format(names)}.`,
+    placeWas: 'Der Ort war',
+    spyRole: 'Spion',
   },
   errors: {
     'invalid-name': 'Gib einen Namen mit 1 bis 20 Zeichen ein.',

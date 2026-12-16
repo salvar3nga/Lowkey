@@ -128,10 +128,8 @@ export const en = {
     crossOffHint: 'Tap a place to cross it off. Only you see this.',
     spyCount: (count: number) =>
       count === 1 ? '1 spy at the table' : `${count} spies at the table`,
-    revealTitle: 'The reveal',
-    placeWas: (place: string) => `The place was ${place}.`,
-    spiesWere: (names: string[]) =>
-      `${names.length > 1 ? 'The spies were' : 'The spy was'} ${new Intl.ListFormat('en').format(names)}.`,
+    placeWas: 'The place was',
+    spyRole: 'spy',
   },
   errors,
 };
