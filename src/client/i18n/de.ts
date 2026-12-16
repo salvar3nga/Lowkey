@@ -18,6 +18,15 @@ export const de: typeof en = {
   playingCount: (count) => `${count} spielen mit`,
   you: 'du',
   host: 'Host',
+  chooseGame: 'Spiel wählen',
+  playerRange: (min, max) => `${min} bis ${max} Mitspielende`,
+  games: {
+    'secret-missions': {
+      name: 'Pass the Salt',
+      blurb:
+        'Alle bekommen heimlich ein Ziel und eine kleine Aufgabe. Schaffst du sie, übernimmst du die Mission deines Ziels.',
+    },
+  },
   start: 'Runde starten',
   taskLanguage: 'Sprache der Aufgaben',
   languageNames: { en: 'English', de: 'Deutsch' },

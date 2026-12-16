@@ -1,4 +1,4 @@
-import type { TaskLanguage } from '../../shared/protocol';
+import type { GameId, TaskLanguage } from '../../shared/protocol';
 import type { EnterFailure } from '../useRoom';
 
 const errors: Record<EnterFailure, string> = {
@@ -35,6 +35,15 @@ export const en = {
   playingCount: (count: number) => `${count} playing`,
   you: 'you',
   host: 'host',
+  chooseGame: 'Choose a game',
+  playerRange: (min: number, max: number) => `${min} to ${max} players`,
+  games: {
+    'secret-missions': {
+      name: 'Pass the Salt',
+      blurb:
+        'Everyone gets a secret target and a small task. Pull it off and take over their mission.',
+    },
+  } satisfies Record<GameId, { name: string; blurb: string }>,
   start: 'Start round',
   taskLanguage: 'Task language',
   languageNames: { en: 'English', de: 'Deutsch' } satisfies Record<TaskLanguage, string>,

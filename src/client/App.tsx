@@ -13,7 +13,7 @@ import {
 } from './i18n';
 import { forgetIdentity, restoreIdentity, saveIdentity } from './identity';
 import { inviteUrl } from './invite';
-import { clientGames, firstGameId } from './games';
+import { clientGames } from './games';
 import { LobbyScreen } from './LobbyScreen';
 import { LocaleSwitch } from './LocaleSwitch';
 import { hasLeft, isHost } from './players';
@@ -99,7 +99,7 @@ function RoomScreen(props: RoomScreenProps) {
   const playingCount = room.players.filter((player) => !player.hasLeft).length;
   const game = room.game ? clientGames[room.game.id] : undefined;
   return (
-    <div className={`room ${(game ?? clientGames[firstGameId]).accentClass}`}>
+    <div className={game ? `room ${game.accentClass}` : 'room'}>
       <TopBar
         onSwitchLocale={props.onSwitchLocale}
         isInRoom

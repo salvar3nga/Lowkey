@@ -1,8 +1,11 @@
-import { MIN_PLAYERS, type GameId, type RoomView } from '../shared/protocol';
-import { clientGames, firstGameId } from './games';
+import { useState } from 'react';
+import { MAX_PLAYERS, MIN_PLAYERS, type GameId, type RoomView } from '../shared/protocol';
+import { GamePicker } from './GamePicker';
+import { clientGames, gameIds } from './games';
 import { useI18n } from './i18n';
 import { inviteUrl } from './invite';
 import { InviteQr } from './InviteQr';
+import { startChoice } from './lobbyGames';
 import { isHost } from './players';
 
 interface LobbyScreenProps {
@@ -14,12 +17,14 @@ interface LobbyScreenProps {
 export function LobbyScreen({ room, isConnected, onStart }: LobbyScreenProps) {
   const link = inviteUrl(location.origin, room.code);
   const { text } = useI18n();
-  const { StartForm } = clientGames[firstGameId];
+  const [selected, setSelected] = useState<GameId>();
+  const { showList, active } = startChoice(gameIds, selected);
+  const game = active ? clientGames[active] : undefined;
   const playingCount = room.players.filter((player) => !player.hasLeft).length;
   const hasEnoughPlayers = playingCount >= MIN_PLAYERS;
 
   return (
-    <main>
+    <main className={game?.accentClass}>
       <h1 className="display">{text.roomTitle(room.code)}</h1>
       <p className="invite">
         {text.invite} <a href={link}>{link}</a>
@@ -45,8 +50,19 @@ export function LobbyScreen({ room, isConnected, onStart }: LobbyScreenProps) {
           </li>
         ))}
       </ul>
-      {isHost(room) && hasEnoughPlayers && (
-        <StartForm isConnected={isConnected} onStart={(options) => onStart(firstGameId, options)} />
+      {isHost(room) && showList && (
+        <GamePicker
+          games={gameIds.map((id) => ({
+            id,
+            ...text.games[id],
+            meta: text.playerRange(MIN_PLAYERS, MAX_PLAYERS),
+          }))}
+          selected={selected}
+          onSelect={setSelected}
+        />
+      )}
+      {isHost(room) && hasEnoughPlayers && active && game && (
+        <game.StartForm isConnected={isConnected} onStart={(options) => onStart(active, options)} />
       )}
       {!hasEnoughPlayers && <p className="hint">{text.waitingForPlayers(MIN_PLAYERS)}</p>}
       {!isHost(room) && hasEnoughPlayers && <p className="hint">{text.waitingForHost}</p>}

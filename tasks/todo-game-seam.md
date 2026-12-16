@@ -39,7 +39,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass. Siz
   - Files: `src/client/games/index.ts`, `src/client/games/secret-missions/*`, `src/client/App.tsx`, `src/client/LobbyScreen.tsx`, and a shared language control
   - Depends on: 2
 
-- [ ] **6. Lobby game list** (M)
+- [x] **6. Lobby game list** (M)
   - Done when: with one game registered, the lobby is unchanged. With two or more, the host sees a card per game (name, one line, player range); tapping selects it and shows its options and Start; nothing is preselected; other players see the waiting message. Names and one-liners exist in English and German.
   - Verify: a unit test for the pure function that decides what the lobby shows. Manual check with a temporary placeholder game registered, then removed.
   - Files: `src/client/LobbyScreen.tsx`, a game-list component, `src/client/i18n/en.ts`, `src/client/i18n/de.ts`, a test file, `src/client/styles.css`
@@ -47,7 +47,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass. Siz
 
 ### Checkpoint: client seam
 
-- [ ] Review the lobby on a phone-sized window before closing out.
+- [x] Review the lobby on a phone-sized window before closing out.
 
 ## Phase 3: Close out
 
