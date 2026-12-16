@@ -56,3 +56,4 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass. Siz
   - Verify: manual check on real phones; `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm build`.
   - Files: `README.md`, `docs/specs/SPEC-secret-missions.md`, `docs/specs/SPEC-game-seam.md`
   - Depends on: 3, 4, 6
+  - Status: docs prepared on 2026-12-16 (README, the Secret Missions spec, the success criteria). Left: the three-phone check, then set the delta spec's status to `implemented`.

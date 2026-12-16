@@ -92,20 +92,25 @@ pnpm run deploy     # build and publish to Cloudflare
 
 ```
 src/
-  games/secret-missions/   Pure game rules and task lists. No network, storage or UI.
-    rules.ts
-    rules.test.ts
-    tasks.en.ts
-    tasks.de.ts
-  room/                    Durable Object: players, host, connections, persistence
+  games/                   The Game interface and the list of games
+    game.ts
+    index.ts
+    secret-missions/       Pure game rules and task lists. No network, storage or UI.
+      index.ts             Pass the Salt as a Game
+      rules.ts
+      rules.test.ts
+      tasks.en.ts
+      tasks.de.ts
+  room/                    Durable Object: players, host, connections, persistence. Knows the Game interface, not any game.
   client/                  React screens
+    games/                 One folder per game with its screens, and the list of them
     i18n/                  Menu text: en.ts, de.ts
   shared/                  Message types and schemas used by client and server
 docs/specs/
 docs/intent/
 ```
 
-Tests sit next to the file they test. `games/` imports nothing from `room/` or `client/`.
+Tests sit next to the file they test. `games/` imports nothing from `room/` or `client/`, and `room/` and `shared/` do not import `games/secret-missions/` (both enforced by lint). The structure above includes the changes from [SPEC-game-seam.md](SPEC-game-seam.md).
 
 ## Code style
 
@@ -170,7 +175,7 @@ Rules are written test-first. There is no coverage percentage target: every row 
 - Player-written tasks: owner-written lists first.
 - Avoiding last round's target: small gain.
 - Accounts, profiles, monetization, cross-round leaderboards: not wanted now.
-- A second game or a game framework: waits until there is a second game.
+- A second game or a game framework: done as the game seam, see [SPEC-game-seam.md](SPEC-game-seam.md).
 
 ## Open questions
 

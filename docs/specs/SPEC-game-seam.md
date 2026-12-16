@@ -67,7 +67,8 @@ export interface Game<Options, State, View, Action> {
 
 ### Messages
 
-- `start` carries the game id and that game's options. The room validates the options with the game's own schema.
+- `start` carries the game id and that game's options. The id is a plain string that the room looks up in the server's game list, so an unknown id is refused with `invalid-message`. The room validates the options with the game's own schema.
+- An action sent when no round is running is refused with `round-not-running`. Before this change it was `no-mission`, which is a Pass the Salt reason the shell should not use.
 - A single `action` message replaces `caught`. The room validates its payload with the game's schema.
 - `end`, `new-round` and `leave` do not change.
 - `RoomView` keeps the shell fields (code, you, players, phase) and carries the game's view as one field: the game id plus that game's view.
@@ -88,6 +89,8 @@ export interface Game<Options, State, View, Action> {
 ### Old rooms
 
 Rooms stored in the old shape are treated as unknown rooms: joining them or reconnecting to them shows "room not found". The worker must not crash. The owner accepted this on 2026-12-16 because rooms live at most 24 hours.
+
+In practice, an old room is recognised by the fields it kept at the top level (`round`, `usedTaskIds`). An old room that never played a round has the same shape as a new one, so it keeps working.
 
 ## Tech stack
 
@@ -150,14 +153,14 @@ export type GameId = z.infer<typeof gameId>;
 
 ## Success criteria
 
-- [ ] `pnpm test`, `pnpm typecheck` and `pnpm lint` pass, and no existing test was deleted or loosened.
-- [ ] A lint rule fails the build if `src/room/` or `src/shared/` imports from `src/games/secret-missions/`.
-- [ ] The stub-game test passes: the room runs a game it has never heard of.
-- [ ] The secrecy test passes for every registered game.
-- [ ] A host can play one game, then another, in the same room, and each keeps its own memory.
-- [ ] With one game registered, the lobby is unchanged. With two, the host sees a card for each and cannot start before choosing one.
-- [ ] A room in the old stored shape shows "room not found" and does not crash the worker.
-- [ ] A full Pass the Salt round on three real phones works as before, in both languages.
+- [x] `pnpm test`, `pnpm typecheck` and `pnpm lint` pass, and no existing test was deleted or loosened. (Two expected error reasons changed, see "Messages".)
+- [x] A lint rule fails the build if `src/room/` or `src/shared/` imports from `src/games/secret-missions/`.
+- [x] The stub-game test passes: the room runs a game it has never heard of.
+- [x] The secrecy test passes for every registered game.
+- [x] A host can play one game, then another, in the same room, and each keeps its own memory.
+- [x] With one game registered, the lobby is unchanged. With two, the host sees a card for each and cannot start before choosing one. (Two games checked in a browser with a temporary placeholder.)
+- [x] A room in the old stored shape shows "room not found" and does not crash the worker.
+- [ ] A full Pass the Salt round on three real phones works as before, in both languages. Waiting for the owner.
 
 ## Out of scope (deferred)
 

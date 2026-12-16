@@ -67,6 +67,15 @@ You need a Cloudflare account with a `workers.dev` subdomain. Log in once with `
 - **Tasks**: [`tasks.en.ts`](src/games/secret-missions/tasks.en.ts) and [`tasks.de.ts`](src/games/secret-missions/tasks.de.ts). Each task needs a unique `id` and a `{target}` placeholder in its text
 - **Menu text**: [`src/client/i18n/`](src/client/i18n), one file per language. A missing string is a type error, so nothing gets left untranslated
 - **Room limits**: player count and name length are in [`protocol.ts`](src/shared/protocol.ts)
+- **A new game**: the room only knows the [`Game`](src/games/game.ts) interface, so a game is added in six places:
+  1. its rules and `Game` object in `src/games/<name>/`
+  2. its id in `gameId` and its view type in `GameView`, both in [`protocol.ts`](src/shared/protocol.ts)
+  3. a line in [`games/index.ts`](src/games/index.ts)
+  4. its screens in `src/client/games/<name>/`
+  5. a line in [`client/games/index.ts`](src/client/games/index.ts)
+  6. its name and one-line description in both menu files
+
+  The lobby lists the games as soon as there is more than one. A lint rule keeps `room/` and `shared/` from importing a game directly.
 
 The full rules and design decisions are in [the Secret Missions spec](docs/specs/SPEC-secret-missions.md).
 
