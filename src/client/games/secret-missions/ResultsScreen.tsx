@@ -19,11 +19,13 @@ export function ResultsScreen({ room, isConnected, onNewRound }: ResultsScreenPr
 
   return (
     <main>
-      <h1 className="display">{text.resultsTitle}</h1>
+      <h1 className="display">{text.secretMissions.resultsTitle}</h1>
       <p className="winners">
-        {winnerNames.length > 0 ? text.winners(winnerNames) : text.noWinner}
+        {winnerNames.length > 0
+          ? text.secretMissions.winners(winnerNames)
+          : text.secretMissions.noWinner}
       </p>
-      <h2>{text.scoresTitle}</h2>
+      <h2>{text.secretMissions.scoresTitle}</h2>
       <ul className="rows">
         {results.scores.map(({ id, eliminations }) => (
           <li key={id}>
@@ -40,15 +42,18 @@ export function ResultsScreen({ room, isConnected, onNewRound }: ResultsScreenPr
           </li>
         ))}
       </ul>
-      <h2>{text.unfinishedTitle}</h2>
+      <h2>{text.secretMissions.unfinishedTitle}</h2>
       {results.unfinished.length === 0 ? (
-        <p className="hint">{text.noUnfinished}</p>
+        <p className="hint">{text.secretMissions.noUnfinished}</p>
       ) : (
         <ul className="rows stacked">
           {results.unfinished.map((mission) => (
             <li key={mission.hunter}>
               <span className="row-name">
-                {text.wasAfter(nameOf(room, mission.hunter), nameOf(room, mission.target))}
+                {text.secretMissions.wasAfter(
+                  nameOf(room, mission.hunter),
+                  nameOf(room, mission.target),
+                )}
               </span>
               <span className="row-detail">{missionText(room, mission)}</span>
             </li>

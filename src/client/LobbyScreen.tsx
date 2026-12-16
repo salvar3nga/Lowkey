@@ -1,6 +1,6 @@
-import { useState } from 'react';
 import { MAX_PLAYERS, MIN_PLAYERS, type GameId, type RoomView } from '../shared/protocol';
 import { GamePicker } from './GamePicker';
+import { GameRules } from './GameRules';
 import { clientGames, gameIds } from './games';
 import { useI18n } from './i18n';
 import { inviteUrl } from './invite';
@@ -11,14 +11,14 @@ import { isHost } from './players';
 interface LobbyScreenProps {
   room: RoomView;
   isConnected: boolean;
+  onChoose: (game: GameId) => void;
   onStart: (game: GameId, options: unknown) => void;
 }
 
-export function LobbyScreen({ room, isConnected, onStart }: LobbyScreenProps) {
+export function LobbyScreen({ room, isConnected, onChoose, onStart }: LobbyScreenProps) {
   const link = inviteUrl(location.origin, room.code);
   const { text } = useI18n();
-  const [selected, setSelected] = useState<GameId>();
-  const { showList, active } = startChoice(gameIds, selected);
+  const { showList, active } = startChoice(gameIds, room.nextGame ?? undefined);
   const game = active ? clientGames[active] : undefined;
   const playingCount = room.players.filter((player) => !player.hasLeft).length;
   const hasEnoughPlayers = playingCount >= MIN_PLAYERS;
@@ -57,10 +57,22 @@ export function LobbyScreen({ room, isConnected, onStart }: LobbyScreenProps) {
             ...text.games[id],
             meta: text.playerRange(MIN_PLAYERS, MAX_PLAYERS),
           }))}
-          selected={selected}
-          onSelect={setSelected}
+          selected={active}
+          onSelect={onChoose}
         />
       )}
+      {!isHost(room) && active && (
+        <section>
+          <h2>{text.nextGame}</h2>
+          <ul className="rows stacked">
+            <li>
+              <span className="row-name">{text.games[active].name}</span>
+              <span className="row-detail">{text.games[active].blurb}</span>
+            </li>
+          </ul>
+        </section>
+      )}
+      {active && <GameRules game={active} />}
       {isHost(room) && hasEnoughPlayers && active && game && (
         <game.StartForm
           playerCount={playingCount}

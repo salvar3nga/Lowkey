@@ -14,7 +14,11 @@ export function StartForm({ isConnected, onStart }: StartFormProps) {
 
   return (
     <div className="actions">
-      <LanguageField label={text.taskLanguage} value={language} onChange={setLanguage} />
+      <LanguageField
+        label={text.secretMissions.taskLanguage}
+        value={language}
+        onChange={setLanguage}
+      />
       <button
         type="button"
         className="button primary"

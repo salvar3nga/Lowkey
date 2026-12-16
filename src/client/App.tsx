@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import type { Admission, ErrorReason } from '../shared/protocol';
+import type { Admission, ErrorReason, GameId, RoomView } from '../shared/protocol';
 import { ConfirmButton } from './ConfirmButton';
+import { GameRules } from './GameRules';
 import { HomeScreen } from './HomeScreen';
 import {
   I18nContext,
@@ -10,6 +11,7 @@ import {
   savedLocale,
   useI18n,
   type Locale,
+  type Messages,
 } from './i18n';
 import { forgetIdentity, restoreIdentity, saveIdentity } from './identity';
 import { inviteUrl } from './invite';
@@ -81,7 +83,7 @@ interface RoomScreenProps {
 
 function RoomScreen(props: RoomScreenProps) {
   const { text } = useI18n();
-  const { room, isConnected, problem, start, act, end, newRound, leave } = useRoom(
+  const { room, isConnected, problem, choose, start, act, end, newRound, leave } = useRoom(
     props.admission,
     props.onRejected,
     props.onLeft,
@@ -98,6 +100,7 @@ function RoomScreen(props: RoomScreenProps) {
     );
   const playingCount = room.players.filter((player) => !player.hasLeft).length;
   const game = room.game ? clientGames[room.game.id] : undefined;
+  const runningGameId = room.phase === 'running' ? room.game?.id : undefined;
   return (
     <div className={game ? `room ${game.accentClass}` : 'room'}>
       <TopBar
@@ -115,7 +118,7 @@ function RoomScreen(props: RoomScreenProps) {
         </p>
       )}
       {room.phase === 'lobby' && (
-        <LobbyScreen room={room} isConnected={isConnected} onStart={start} />
+        <LobbyScreen room={room} isConnected={isConnected} onChoose={choose} onStart={start} />
       )}
       {game && room.phase === 'running' && (
         <game.RunningScreen
@@ -135,12 +138,13 @@ function RoomScreen(props: RoomScreenProps) {
           onNewRound={newRound}
         />
       )}
+      {runningGameId && <GameRules game={runningGameId} />}
       {!hasLeft(room) && (
         <ConfirmButton
           className="button quiet"
           label={text.leave}
           question={text.leaveQuestion}
-          warning={isHost(room) ? text.leaveWarningHost : text.leaveWarning}
+          warning={leaveWarning(text, room, runningGameId)}
           confirmLabel={text.leaveConfirm}
           disabled={!isConnected}
           onConfirm={leave}
@@ -149,6 +153,11 @@ function RoomScreen(props: RoomScreenProps) {
       {problem && <p role="alert">{text.errors[problem]}</p>}
     </div>
   );
+}
+
+function leaveWarning(text: Messages, room: RoomView, runningGameId: GameId | undefined) {
+  if (isHost(room)) return text.leaveWarningHost;
+  return runningGameId ? text.games[runningGameId].leaveWarning : text.leaveWarning;
 }
 
 interface TopBarProps {

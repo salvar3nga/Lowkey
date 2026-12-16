@@ -15,6 +15,7 @@ export function viewFor(room: RoomState, playerId: string): RoomView {
       hasLeft: hasLeft ?? false,
     })),
     phase,
+    nextGame: room.nextGame ?? null,
     game: gameViewFor(room, playerId, phase),
   };
 }

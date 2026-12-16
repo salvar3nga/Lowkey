@@ -12,6 +12,7 @@ export interface RoomState {
   hostId: string;
   players: Player[];
   game?: { id: GameId; state: unknown };
+  nextGame?: GameId;
   isRoundOver?: boolean;
   memory?: Partial<Record<GameId, unknown>>;
 }
@@ -37,9 +38,14 @@ export function admissionProblem(room: RoomState, name: string) {
   return isTaken ? 'name-taken' : null;
 }
 
-export function startProblem(room: RoomState, playerId: string) {
+export function chooseProblem(room: RoomState, playerId: string) {
   if (playerId !== room.hostId) return 'not-host';
-  if (room.game) return 'round-running';
+  return room.game ? 'round-running' : null;
+}
+
+export function startProblem(room: RoomState, playerId: string) {
+  const problem = chooseProblem(room, playerId);
+  if (problem) return problem;
   return playingIds(room).length < MIN_PLAYERS ? 'too-few-players' : null;
 }
 

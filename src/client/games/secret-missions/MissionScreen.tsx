@@ -20,9 +20,9 @@ export function MissionScreen({ room, isConnected, onAction, onEnd }: MissionScr
 
   return (
     <main>
-      <h1 className="label">{text.missionTitle}</h1>
+      <h1 className="label">{text.secretMissions.missionTitle}</h1>
       {mission ? (
-        <Mat title={text.gameName} hint={text.flipHint}>
+        <Mat title={text.games['secret-missions'].name} hint={text.secretMissions.flipHint}>
           <span className="mat-target">{nameOf(room, mission.target)}</span>
           <span className="mat-task">{missionText(room, mission)}</span>
         </Mat>
@@ -33,10 +33,10 @@ export function MissionScreen({ room, isConnected, onAction, onEnd }: MissionScr
         {mission && (
           <ConfirmButton
             className="button secondary"
-            label={text.caught}
-            question={text.caughtQuestion}
-            warning={text.caughtWarning}
-            confirmLabel={text.caughtConfirm}
+            label={text.secretMissions.caught}
+            question={text.secretMissions.caughtQuestion}
+            warning={text.secretMissions.caughtWarning}
+            confirmLabel={text.secretMissions.caughtConfirm}
             disabled={!isConnected}
             onConfirm={() => onAction({ type: 'caught' })}
           />
@@ -53,5 +53,5 @@ export function MissionScreen({ room, isConnected, onAction, onEnd }: MissionScr
 
 function noMissionText(room: RoomView, view: SecretMissionsView, text: Messages) {
   if (hasLeft(room)) return text.notPlaying;
-  return view.isOut ? text.out : text.lastStanding;
+  return view.isOut ? text.secretMissions.out : text.secretMissions.lastStanding;
 }

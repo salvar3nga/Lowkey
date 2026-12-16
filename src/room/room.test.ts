@@ -473,6 +473,73 @@ describe('starting a new round', () => {
   });
 });
 
+function chooseMessage(game: string) {
+  return JSON.stringify({ type: 'choose', game });
+}
+
+describe('choosing the next game', () => {
+  test("shows the host's choice to every player in the lobby", async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+
+    sockets[0]!.send(chooseMessage('out-of-place'));
+    const views = await nextViews(sockets);
+
+    expect(views.map((view) => view.nextGame)).toEqual([
+      'out-of-place',
+      'out-of-place',
+      'out-of-place',
+    ]);
+  });
+
+  test('starts with no game chosen', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+    sockets[1]!.send(LEAVE);
+
+    expect(roomOf(await sockets[0]!.next()).nextGame).toBeNull();
+  });
+
+  test('keeps the last game played for the next round', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+    sockets[0]!.send(START_OUT_OF_PLACE);
+    await nextViews(sockets);
+    sockets[0]!.send(END);
+    await nextViews(sockets);
+
+    sockets[0]!.send(NEW_ROUND);
+    const lobby = await nextViews(sockets);
+
+    expect(lobby.map((view) => view.nextGame)).toEqual([
+      'out-of-place',
+      'out-of-place',
+      'out-of-place',
+    ]);
+  });
+
+  test('is refused to anyone but the host', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+
+    sockets[1]!.send(chooseMessage('out-of-place'));
+
+    expect(await sockets[1]!.next()).toEqual({ type: 'error', reason: 'not-host' });
+  });
+
+  test('is refused while a round is running', async () => {
+    const { sockets } = await runningRound('Ana', 'Ben', 'Cleo');
+
+    sockets[0]!.send(chooseMessage('out-of-place'));
+
+    expect(await sockets[0]!.next()).toEqual({ type: 'error', reason: 'round-running' });
+  });
+
+  test('refuses a game that does not exist', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+
+    sockets[0]!.send(chooseMessage('no-such-game'));
+
+    expect(await sockets[0]!.next()).toEqual({ type: 'error', reason: 'invalid-message' });
+  });
+});
+
 describe('leaving', () => {
   test('in the lobby removes the player from the room', async () => {
     const { admissions, sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');

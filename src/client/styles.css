@@ -373,6 +373,57 @@ form > .actions {
   text-decoration: line-through;
 }
 
+/* How to play: closed by default, so it never pushes the game down the screen. */
+
+.rules summary {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 2.75rem;
+  color: var(--pencil);
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rules summary::-webkit-details-marker {
+  display: none;
+}
+
+.rules summary::after {
+  content: '';
+  width: 0.375rem;
+  height: 0.375rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: 45deg;
+  translate: 0 -0.125rem;
+}
+
+.rules[open] summary::after {
+  rotate: 225deg;
+  translate: 0 0.125rem;
+}
+
+.rules ol {
+  display: grid;
+  gap: 0.625rem;
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.rules li::marker {
+  color: var(--pencil);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  .rules summary:hover {
+    color: var(--board);
+  }
+}
+
 .countdown {
   margin-top: 0.75rem;
   font-weight: 700;

@@ -3,6 +3,7 @@ import type {
   Admission,
   ClientMessage,
   ErrorReason,
+  GameId,
   RoomView,
   ServerMessage,
 } from '../shared/protocol';
@@ -97,6 +98,7 @@ export function useRoom(
     room,
     isConnected,
     problem,
+    choose: (game: GameId) => send({ type: 'choose', game }),
     start: (game: string, options: unknown) => send({ type: 'start', game, options }),
     act: (action: unknown) => send({ type: 'action', action }),
     end: () => send({ type: 'end' }),

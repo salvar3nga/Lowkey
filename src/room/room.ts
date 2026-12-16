@@ -8,6 +8,7 @@ import {
 } from '../shared/protocol';
 import {
   admissionProblem,
+  chooseProblem,
   createPlayer,
   endProblem,
   isInRoom,
@@ -74,6 +75,8 @@ export class Room extends DurableObject<Env> {
     const playerId = this.memberOf(socket, room);
     if (!playerId) return send(socket, errorMessage('unknown-token'));
     switch (message.type) {
+      case 'choose':
+        return this.choose(socket, room, playerId, message.game);
       case 'start':
         return this.start(socket, room, playerId, message.game, message.options);
       case 'action':
@@ -93,6 +96,18 @@ export class Room extends DurableObject<Env> {
 
     socket.serializeAttachment({ playerId: player.id } satisfies Connection);
     send(socket, { type: 'room', room: viewFor(room, player.id) });
+  }
+
+  private choose(socket: WebSocket, room: RoomState, playerId: string, gameId: string) {
+    const problem = chooseProblem(room, playerId);
+    if (problem) return send(socket, errorMessage(problem));
+
+    const game = games[gameId];
+    if (!game) return send(socket, errorMessage('invalid-message'));
+
+    room.nextGame = game.id;
+    this.save(room);
+    this.broadcast(room);
   }
 
   private start(
@@ -120,6 +135,7 @@ export class Room extends DurableObject<Env> {
     if ('refusal' in started) return send(socket, errorMessage(started.refusal));
 
     room.game = { id, state: started.state };
+    room.nextGame = id;
     room.memory = { ...room.memory, [id]: started.memory };
     this.save(room);
     this.broadcast(room);

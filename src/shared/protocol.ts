@@ -17,6 +17,7 @@ export const enterRoomRequest = z.object({
 
 export const clientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('hello'), token: z.string() }),
+  z.object({ type: z.literal('choose'), game: z.string() }),
   z.object({ type: z.literal('start'), game: z.string(), options: z.unknown() }),
   z.object({ type: z.literal('action'), action: z.unknown() }),
   z.object({ type: z.literal('end') }),
@@ -73,6 +74,8 @@ export interface RoomView {
   you: string;
   players: { id: string; name: string; isHost: boolean; hasLeft: boolean }[];
   phase: Phase;
+  /** The game the host has picked for the next round, shown to everyone in the lobby. */
+  nextGame: GameId | null;
   game: GameView | null;
 }
 
