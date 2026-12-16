@@ -1,5 +1,4 @@
-import type { Round } from '../games/secret-missions/rules';
-import { MAX_PLAYERS, MIN_PLAYERS, type Phase, type TaskLanguage } from '../shared/protocol';
+import { MAX_PLAYERS, MIN_PLAYERS, type GameId, type Phase } from '../shared/protocol';
 
 export interface Player {
   id: string;
@@ -12,13 +11,13 @@ export interface RoomState {
   code: string;
   hostId: string;
   players: Player[];
-  round?: Round;
+  game?: { id: GameId; state: unknown };
   isRoundOver?: boolean;
-  usedTaskIds?: Partial<Record<TaskLanguage, string[]>>;
+  memory?: Partial<Record<GameId, unknown>>;
 }
 
 export function phaseOf(room: RoomState): Phase {
-  if (!room.round) return 'lobby';
+  if (!room.game) return 'lobby';
   return room.isRoundOver ? 'ended' : 'running';
 }
 
@@ -27,7 +26,7 @@ export function createPlayer(name: string): Player {
 }
 
 export function admissionProblem(room: RoomState, name: string) {
-  if (room.round) return 'round-running';
+  if (room.game) return 'round-running';
   if (room.players.length >= MAX_PLAYERS) return 'room-full';
   const isTaken = room.players.some((player) => player.name.toLowerCase() === name.toLowerCase());
   return isTaken ? 'name-taken' : null;
@@ -35,7 +34,7 @@ export function admissionProblem(room: RoomState, name: string) {
 
 export function startProblem(room: RoomState, playerId: string) {
   if (playerId !== room.hostId) return 'not-host';
-  if (room.round) return 'round-running';
+  if (room.game) return 'round-running';
   return playingIds(room).length < MIN_PLAYERS ? 'too-few-players' : null;
 }
 

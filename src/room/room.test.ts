@@ -1,9 +1,12 @@
 import { runDurableObjectAlarm, runInDurableObject, SELF } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
-import { describe, expect, test } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { tasksDe } from '../games/secret-missions/tasks.de';
 import { tasksEn } from '../games/secret-missions/tasks.en';
-import type { Admission, ServerMessage } from '../shared/protocol';
+import { z } from 'zod';
+import { games } from '../games';
+import { defineGame } from '../games/game';
+import type { Admission, GameId, RoomView, ServerMessage } from '../shared/protocol';
 
 const ORIGIN = 'https://lowkey.test';
 
@@ -152,8 +155,20 @@ function roomOf(message: ServerMessage) {
   return message.room;
 }
 
-const START = JSON.stringify({ type: 'start', language: 'en' });
-const CAUGHT = JSON.stringify({ type: 'caught' });
+function startMessage(game: string, options: unknown) {
+  return JSON.stringify({ type: 'start', game, options });
+}
+
+function missionOf(view: RoomView) {
+  return view.game?.view.mission;
+}
+
+function resultsOf(view: RoomView) {
+  return view.game?.view.results;
+}
+
+const START = startMessage('secret-missions', { language: 'en' });
+const CAUGHT = JSON.stringify({ type: 'action', action: { type: 'caught' } });
 const END = JSON.stringify({ type: 'end' });
 const NEW_ROUND = JSON.stringify({ type: 'new-round' });
 const LEAVE = JSON.stringify({ type: 'leave' });
@@ -176,15 +191,15 @@ describe('starting a round', () => {
     sockets[0]!.send(START);
     const views = await Promise.all(sockets.map(async (socket) => roomOf(await socket.next())));
 
-    const targets = new Map(views.map((view) => [view.you, view.mission?.target]));
+    const targets = new Map(views.map((view) => [view.you, missionOf(view)?.target]));
     let current = views[0]!.you;
     const loop = [];
     for (let step = 0; step < 3; step++) loop.push((current = targets.get(current)!));
     expect(loop.toSorted()).toEqual(views.map((view) => view.you).toSorted());
     for (const view of views) {
       expect(view.phase).toBe('running');
-      expect(view.mission?.target).not.toBe(view.you);
-      expect(view.mission?.task).toContain('{target}');
+      expect(missionOf(view)?.target).not.toBe(view.you);
+      expect(missionOf(view)?.task).toContain('{target}');
     }
   });
 
@@ -210,7 +225,7 @@ describe('starting a round', () => {
 
     const again = roomOf(await (await connect(admissions[1]!)).next());
 
-    expect(again.mission).toEqual(before.mission);
+    expect(missionOf(again)).toEqual(missionOf(before));
   });
 
   test.each([
@@ -219,17 +234,17 @@ describe('starting a round', () => {
   ])('deals tasks in the language the host picked (%s)', async (language, tasks) => {
     const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
 
-    sockets[0]!.send(JSON.stringify({ type: 'start', language }));
+    sockets[0]!.send(startMessage('secret-missions', { language }));
     const views = await nextViews(sockets);
 
     const texts = tasks.map((task) => task.text);
-    for (const view of views) expect(texts).toContain(view.mission?.task);
+    for (const view of views) expect(texts).toContain(missionOf(view)?.task);
   });
 
   test('refuses a language without a task list', async () => {
     const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
 
-    sockets[0]!.send(JSON.stringify({ type: 'start', language: 'xx' }));
+    sockets[0]!.send(startMessage('secret-missions', { language: 'xx' }));
 
     expect(await sockets[0]!.next()).toEqual({ type: 'error', reason: 'invalid-message' });
   });
@@ -283,20 +298,23 @@ describe('starting a round', () => {
   test('shows no mission in the lobby', async () => {
     const message = await (await connect(await createRoom('Ana'))).next();
 
-    expect(roomOf(message)).toMatchObject({ phase: 'lobby', mission: null });
+    expect(roomOf(message)).toMatchObject({ phase: 'lobby', game: null });
   });
 });
 
 describe('being caught', () => {
   test("hands the caught player's mission to their hunter", async () => {
     const { sockets, views } = await runningRound('Ana', 'Ben', 'Cleo');
-    const hunter = views.findIndex((view) => view.mission?.target === views[1]!.you);
+    const hunter = views.findIndex((view) => missionOf(view)?.target === views[1]!.you);
 
     sockets[1]!.send(CAUGHT);
     const after = await nextViews(sockets);
 
-    expect(after[1]).toMatchObject({ phase: 'running', mission: null, isOut: true });
-    expect(after[hunter]!.mission).toEqual(views[1]!.mission);
+    expect(after[1]).toMatchObject({
+      phase: 'running',
+      game: { view: { mission: null, isOut: true } },
+    });
+    expect(missionOf(after[hunter]!)).toEqual(missionOf(views[1]!));
   });
 
   test('leaves the last player standing with no mission', async () => {
@@ -307,7 +325,10 @@ describe('being caught', () => {
     sockets[2]!.send(CAUGHT);
     const after = await nextViews(sockets);
 
-    expect(after[0]).toMatchObject({ phase: 'running', mission: null, isOut: false });
+    expect(after[0]).toMatchObject({
+      phase: 'running',
+      game: { view: { mission: null, isOut: false } },
+    });
   });
 
   test('is refused to a player who is already out', async () => {
@@ -325,7 +346,7 @@ describe('being caught', () => {
 
     sockets[0]!.send(CAUGHT);
 
-    expect(await sockets[0]!.next()).toEqual({ type: 'error', reason: 'no-mission' });
+    expect(await sockets[0]!.next()).toEqual({ type: 'error', reason: 'round-not-running' });
   });
 });
 
@@ -339,7 +360,7 @@ async function endedRound(...names: string[]) {
 describe('ending a round', () => {
   test('shows everyone the scores, winners and unfinished missions', async () => {
     const { sockets, views } = await runningRound('Ana', 'Ben', 'Cleo');
-    const hunter = views.find((view) => view.mission?.target === views[1]!.you)!;
+    const hunter = views.find((view) => missionOf(view)?.target === views[1]!.you)!;
     sockets[1]!.send(CAUGHT);
     const caught = await nextViews(sockets);
 
@@ -347,17 +368,17 @@ describe('ending a round', () => {
     const after = await nextViews(sockets);
 
     const expectedUnfinished = caught
-      .filter((view) => view.mission)
-      .map((view) => ({ hunter: view.you, ...view.mission }));
+      .filter((view) => missionOf(view))
+      .map((view) => ({ hunter: view.you, ...missionOf(view) }));
     for (const view of after) {
-      expect(view).toMatchObject({ phase: 'ended', mission: null });
-      expect(view.results!.winners).toEqual([hunter.you]);
-      expect(view.results!.scores).toEqual(
+      expect(view).toMatchObject({ phase: 'ended', game: { view: { mission: null } } });
+      expect(resultsOf(view)!.winners).toEqual([hunter.you]);
+      expect(resultsOf(view)!.scores).toEqual(
         views.map((player) => ({ id: player.you, eliminations: player === hunter ? 1 : 0 })),
       );
-      expect(view.results!.unfinished.toSorted((a, b) => a.hunter.localeCompare(b.hunter))).toEqual(
-        expectedUnfinished.toSorted((a, b) => a.hunter.localeCompare(b.hunter)),
-      );
+      expect(
+        resultsOf(view)!.unfinished.toSorted((a, b) => a.hunter.localeCompare(b.hunter)),
+      ).toEqual(expectedUnfinished.toSorted((a, b) => a.hunter.localeCompare(b.hunter)));
     }
   });
 
@@ -382,7 +403,7 @@ describe('ending a round', () => {
 
     sockets[1]!.send(CAUGHT);
 
-    expect(await sockets[1]!.next()).toEqual({ type: 'error', reason: 'no-mission' });
+    expect(await sockets[1]!.next()).toEqual({ type: 'error', reason: 'round-not-running' });
   });
 
   test('keeps the room closed to new players', async () => {
@@ -410,10 +431,10 @@ describe('starting a new round', () => {
     const results = await nextViews(sockets);
 
     for (const view of lobby) {
-      expect(view).toMatchObject({ phase: 'lobby', mission: null, isOut: false, results: null });
+      expect(view).toMatchObject({ phase: 'lobby', game: null });
     }
-    expect(results[0]!.results!.scores.map((score) => score.eliminations)).toEqual([0, 0, 0]);
-    expect(results[0]!.results!.winners).toEqual([]);
+    expect(resultsOf(results[0]!)!.scores.map((score) => score.eliminations)).toEqual([0, 0, 0]);
+    expect(resultsOf(results[0]!)!.winners).toEqual([]);
   });
 
   test('deals tasks that were not used in the previous round', async () => {
@@ -425,8 +446,8 @@ describe('starting a new round', () => {
     sockets[0]!.send(START);
     const nextRound = await nextViews(sockets);
 
-    const firstTasks = views.map((view) => view.mission?.task);
-    for (const view of nextRound) expect(firstTasks).not.toContain(view.mission?.task);
+    const firstTasks = views.map((view) => missionOf(view)?.task);
+    for (const view of nextRound) expect(firstTasks).not.toContain(missionOf(view)?.task);
   });
 
   test('is refused to anyone but the host', async () => {
@@ -460,18 +481,18 @@ describe('leaving', () => {
 
   test("hands the leaver's mission to their hunter", async () => {
     const { sockets, views } = await runningRound('Ana', 'Ben', 'Cleo', 'Dan');
-    const hunter = views.findIndex((view) => view.mission?.target === views[1]!.you);
+    const hunter = views.findIndex((view) => missionOf(view)?.target === views[1]!.you);
 
     sockets[1]!.send(LEAVE);
     const after = await nextViews([sockets[0]!, sockets[2]!, sockets[3]!]);
 
     const hunterAfter = after.find((view) => view.you === views[hunter]!.you)!;
-    expect(hunterAfter.mission).toEqual(views[1]!.mission);
+    expect(missionOf(hunterAfter)).toEqual(missionOf(views[1]!));
   });
 
   test("keeps the leaver's points in the results", async () => {
     const { sockets, views } = await runningRound('Ana', 'Ben', 'Cleo');
-    const victim = views.findIndex((view) => view.you === views[1]!.mission?.target);
+    const victim = views.findIndex((view) => view.you === missionOf(views[1]!)?.target);
     sockets[victim]!.send(CAUGHT);
     await nextViews(sockets);
 
@@ -481,8 +502,8 @@ describe('leaving', () => {
     sockets[0]!.send(END);
     const results = roomOf(await sockets[0]!.next());
 
-    expect(results.results!.scores).toContainEqual({ id: views[1]!.you, eliminations: 1 });
-    expect(results.results!.winners).toEqual([views[1]!.you]);
+    expect(resultsOf(results)!.scores).toContainEqual({ id: views[1]!.you, eliminations: 1 });
+    expect(resultsOf(results)!.winners).toEqual([views[1]!.you]);
     expect(results.players).toContainEqual(expect.objectContaining({ name: 'Ben', hasLeft: true }));
   });
 
@@ -510,12 +531,12 @@ describe('leaving', () => {
     sockets[0]!.send(START);
     const next = await nextViews(sockets);
 
-    expect(left[0]).toMatchObject({ phase: 'running', mission: null });
+    expect(left[0]).toMatchObject({ phase: 'running', game: { view: { mission: null } } });
     expect(left[0]!.players[0]).toMatchObject({ name: 'Ana', isHost: true, hasLeft: true });
-    expect(next[0]!.mission).toBeNull();
+    expect(missionOf(next[0]!)).toBeNull();
     for (const view of next.slice(1)) {
-      expect(view.mission?.target).toBeDefined();
-      expect(view.mission?.target).not.toBe(next[0]!.you);
+      expect(missionOf(view)?.target).toBeDefined();
+      expect(missionOf(view)?.target).not.toBe(next[0]!.you);
     }
   });
 
@@ -614,4 +635,163 @@ describe('an inactive room', () => {
     expect(await response.json()).toEqual({ error: 'unknown-room' });
     expect(await (await connect(host)).next()).toEqual({ type: 'error', reason: 'unknown-room' });
   });
+});
+
+interface StubView {
+  label: string;
+  plays: number;
+  bumps: number;
+  secret: string;
+}
+
+interface StubState {
+  label: string;
+  plays: number;
+  bumps: number;
+  secrets: Record<string, string>;
+}
+
+// A game with nothing in common with Pass the Salt, so the room cannot be leaning on it.
+const stubGame = defineGame({
+  id: 'stub' as GameId,
+  options: z.object({ label: z.string() }),
+  actions: z.object({ type: z.literal('bump') }),
+  start(players: string[], { label }: { label: string }, memory: { plays: number } | undefined) {
+    const plays = (memory?.plays ?? 0) + 1;
+    const secrets = Object.fromEntries(players.map((id) => [id, `secret-of-${id}`]));
+    return { state: { label, plays, bumps: 0, secrets } satisfies StubState, memory: { plays } };
+  },
+  viewFor(state: StubState, playerId: string): StubView {
+    return {
+      label: state.label,
+      plays: state.plays,
+      bumps: state.bumps,
+      secret: state.secrets[playerId]!,
+    };
+  },
+  act(state: StubState) {
+    return { state: { ...state, bumps: state.bumps + 1 } };
+  },
+  leave: (state: StubState) => state,
+});
+
+const START_STUB = startMessage('stub', { label: 'first' });
+const BUMP = JSON.stringify({ type: 'action', action: { type: 'bump' } });
+
+function asJsonText(text: string) {
+  return JSON.stringify(text).slice(1, -1);
+}
+
+function stubViewOf(view: RoomView) {
+  return view.game?.view as unknown as StubView;
+}
+
+async function playRound(sockets: Awaited<ReturnType<typeof lobbyOf>>['sockets'], start: string) {
+  sockets[0]!.send(start);
+  const started = await nextViews(sockets);
+  sockets[0]!.send(END);
+  await nextViews(sockets);
+  sockets[0]!.send(NEW_ROUND);
+  await nextViews(sockets);
+  return started;
+}
+
+describe('a room running any game', () => {
+  beforeEach(() => {
+    games['stub'] = stubGame;
+  });
+  afterEach(() => {
+    delete games['stub'];
+  });
+
+  test('runs a game it has never heard of from start to a new round', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+
+    sockets[0]!.send(START_STUB);
+    const started = await nextViews(sockets);
+    sockets[1]!.send(BUMP);
+    const bumped = await nextViews(sockets);
+    sockets[0]!.send(END);
+    const ended = await nextViews(sockets);
+    sockets[0]!.send(NEW_ROUND);
+    const lobby = await nextViews(sockets);
+
+    expect(started.map((view) => view.phase)).toEqual(['running', 'running', 'running']);
+    expect(stubViewOf(started[0]!)).toMatchObject({ label: 'first', plays: 1, bumps: 0 });
+    expect(bumped.map((view) => stubViewOf(view).bumps)).toEqual([1, 1, 1]);
+    expect(ended.map((view) => view.phase)).toEqual(['ended', 'ended', 'ended']);
+    expect(lobby.map((view) => view.game)).toEqual([null, null, null]);
+  });
+
+  test('refuses options that do not fit the chosen game', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+
+    sockets[0]!.send(startMessage('stub', { label: 5 }));
+
+    expect(await sockets[0]!.next()).toEqual({ type: 'error', reason: 'invalid-message' });
+  });
+
+  test('refuses a game that does not exist', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+
+    sockets[0]!.send(startMessage('no-such-game', {}));
+
+    expect(await sockets[0]!.next()).toEqual({ type: 'error', reason: 'invalid-message' });
+  });
+
+  test('refuses an action that does not fit the running game', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+    sockets[0]!.send(START_STUB);
+    await nextViews(sockets);
+
+    sockets[1]!.send(CAUGHT);
+
+    expect(await sockets[1]!.next()).toEqual({ type: 'error', reason: 'invalid-message' });
+  });
+
+  test('keeps a separate memory for each game', async () => {
+    const names = Array.from({ length: 12 }, (_, i) => `Player ${i + 1}`);
+    const { sockets } = await lobbyOf(...names);
+
+    const firstMissions = await playRound(sockets, START);
+    await playRound(sockets, START_STUB);
+    const secondStub = await playRound(sockets, START_STUB);
+    const secondMissions = await playRound(sockets, START);
+
+    expect(stubViewOf(secondStub[0]!).plays).toBe(2);
+    const firstTasks = firstMissions.map((view) => missionOf(view)?.task);
+    for (const view of secondMissions) expect(firstTasks).not.toContain(missionOf(view)?.task);
+  });
+});
+
+describe('what each game deals', () => {
+  beforeEach(() => {
+    games['stub'] = stubGame;
+  });
+  afterEach(() => {
+    delete games['stub'];
+  });
+
+  test.each([
+    ['secret-missions', START, (view: RoomView) => [missionOf(view)!.task]],
+    ['stub', START_STUB, (view: RoomView) => [`secret-of-${view.you}`]],
+  ])(
+    '%s: a player never receives what another player was dealt',
+    async (_game, start, secretsOf) => {
+      const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+
+      sockets[0]!.send(start);
+      const views = await nextViews(sockets);
+
+      views.forEach((view, owner) => {
+        for (const secret of secretsOf(view).map(asJsonText)) {
+          views.forEach((other, index) => {
+            const message = JSON.stringify(other);
+            if (index === owner) expect(message).toContain(secret);
+            else expect(message).not.toContain(secret);
+          });
+        }
+      });
+    },
+  );
 });

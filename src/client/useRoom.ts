@@ -5,7 +5,6 @@ import type {
   ErrorReason,
   RoomView,
   ServerMessage,
-  TaskLanguage,
 } from '../shared/protocol';
 
 export type EnterFailure = ErrorReason | 'unreachable';
@@ -98,8 +97,8 @@ export function useRoom(
     room,
     isConnected,
     problem,
-    start: (language: TaskLanguage) => send({ type: 'start', language }),
-    caught: () => send({ type: 'caught' }),
+    start: (game: string, options: unknown) => send({ type: 'start', game, options }),
+    act: (action: unknown) => send({ type: 'action', action }),
     end: () => send({ type: 'end' }),
     newRound: () => send({ type: 'new-round' }),
     leave: () => send({ type: 'leave' }),

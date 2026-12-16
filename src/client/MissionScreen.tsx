@@ -1,4 +1,4 @@
-import type { RoomView } from '../shared/protocol';
+import type { RoomView, SecretMissionsView } from '../shared/protocol';
 import { ConfirmButton } from './ConfirmButton';
 import { useI18n, type Messages } from './i18n';
 import { MissionMat } from './MissionMat';
@@ -6,14 +6,15 @@ import { hasLeft, isHost, missionText, nameOf } from './players';
 
 interface MissionScreenProps {
   room: RoomView;
+  view: SecretMissionsView;
   isConnected: boolean;
   onCaught: () => void;
   onEnd: () => void;
 }
 
-export function MissionScreen({ room, isConnected, onCaught, onEnd }: MissionScreenProps) {
+export function MissionScreen({ room, view, isConnected, onCaught, onEnd }: MissionScreenProps) {
   const { text } = useI18n();
-  const { mission } = room;
+  const { mission } = view;
 
   return (
     <main>
@@ -21,7 +22,7 @@ export function MissionScreen({ room, isConnected, onCaught, onEnd }: MissionScr
       {mission ? (
         <MissionMat targetName={nameOf(room, mission.target)} task={missionText(room, mission)} />
       ) : (
-        <p className="empty-mat">{noMissionText(room, text)}</p>
+        <p className="empty-mat">{noMissionText(room, view, text)}</p>
       )}
       <div className="actions">
         {mission && (
@@ -45,7 +46,7 @@ export function MissionScreen({ room, isConnected, onCaught, onEnd }: MissionScr
   );
 }
 
-function noMissionText(room: RoomView, text: Messages) {
+function noMissionText(room: RoomView, view: SecretMissionsView, text: Messages) {
   if (hasLeft(room)) return text.notPlaying;
-  return room.isOut ? text.out : text.lastStanding;
+  return view.isOut ? text.out : text.lastStanding;
 }

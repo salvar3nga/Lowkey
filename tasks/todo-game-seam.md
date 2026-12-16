@@ -9,7 +9,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass. Siz
   - Verify: unit tests for the adapter: `start` deals missions, `viewFor` shows a player only their own mission, `act` handles a catch, `leave` hands the mission over. The existing rules tests pass unchanged.
   - Files: `src/games/game.ts`, `src/games/index.ts`, `src/games/secret-missions/index.ts`, `src/games/secret-missions/index.test.ts`, `src/shared/protocol.ts`
 
-- [ ] **2. The room runs any game** (L, see risks in the plan)
+- [x] **2. The room runs any game** (L, see risks in the plan)
   - Done when: `RoomState` holds the game id, its opaque state and a memory per game; `start` carries a game id and options; one `action` message replaces `caught`; `RoomView` carries the game's view; the room and view code no longer name missions; the client sends the new messages and reads the new view with the same screens.
   - Verify: a stub game, registered only in tests, goes through start, action, end and new-round. A host plays the stub and then Pass the Salt in one room and each keeps its own memory. The secrecy test inspects every message for every registered game. Existing room tests pass with edits only for renamed fields. `pnpm dev` with two windows: a full Pass the Salt round still works.
   - Files: `src/shared/protocol.ts`, `src/room/lobby.ts`, `src/room/view.ts`, `src/room/room.ts`, `src/room/room.test.ts`, `src/client/useRoom.ts`, plus the client files that read the old view fields

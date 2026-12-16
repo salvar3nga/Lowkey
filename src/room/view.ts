@@ -1,11 +1,10 @@
-import { resultsOf } from '../games/secret-missions';
-import type { RoomView } from '../shared/protocol';
+import { games } from '../games';
+import type { GameView, RoomView } from '../shared/protocol';
 import { phaseOf, type RoomState } from './lobby';
 
 // The only place that decides what a player may see. Copy fields explicitly, never spread.
 export function viewFor(room: RoomState, playerId: string): RoomView {
   const phase = phaseOf(room);
-  const mission = phase === 'running' ? room.round?.missions[playerId] : undefined;
   return {
     code: room.code,
     you: playerId,
@@ -16,8 +15,14 @@ export function viewFor(room: RoomState, playerId: string): RoomView {
       hasLeft: hasLeft ?? false,
     })),
     phase,
-    mission: mission ? { target: mission.target, task: mission.task } : null,
-    isOut: room.round?.out.includes(playerId) ?? false,
-    results: phase === 'ended' && room.round ? resultsOf(room.round) : null,
+    game: gameViewFor(room, playerId, phase),
   };
+}
+
+function gameViewFor(room: RoomState, playerId: string, phase: RoomView['phase']) {
+  if (!room.game || phase === 'lobby') return null;
+  const { id, state } = room.game;
+  const view = games[id]!.viewFor(state, playerId, phase);
+  // The game registered under `id` produced `view`, which is what GameView says.
+  return { id, view } as GameView;
 }

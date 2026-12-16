@@ -82,7 +82,7 @@ interface RoomScreenProps {
 
 function RoomScreen(props: RoomScreenProps) {
   const { text } = useI18n();
-  const { room, isConnected, problem, start, caught, end, newRound, leave } = useRoom(
+  const { room, isConnected, problem, start, act, end, newRound, leave } = useRoom(
     props.admission,
     props.onRejected,
     props.onLeft,
@@ -115,15 +115,25 @@ function RoomScreen(props: RoomScreenProps) {
         </p>
       )}
       {room.phase === 'lobby' && (
-        <LobbyScreen room={room} isConnected={isConnected} onStart={start} />
+        <LobbyScreen
+          room={room}
+          isConnected={isConnected}
+          onStart={(language) => start('secret-missions', { language })}
+        />
       )}
-      {room.phase === 'running' && (
-        <MissionScreen room={room} isConnected={isConnected} onCaught={caught} onEnd={end} />
+      {room.phase === 'running' && room.game && (
+        <MissionScreen
+          room={room}
+          view={room.game.view}
+          isConnected={isConnected}
+          onCaught={() => act({ type: 'caught' })}
+          onEnd={end}
+        />
       )}
-      {room.results && (
+      {room.game?.view.results && (
         <ResultsScreen
           room={room}
-          results={room.results}
+          results={room.game.view.results}
           isConnected={isConnected}
           onNewRound={newRound}
         />

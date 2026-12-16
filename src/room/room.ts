@@ -1,13 +1,10 @@
 import { DurableObject } from 'cloudflare:workers';
-import { drawTasks, eliminate, leave, startRound, type Task } from '../games/secret-missions/rules';
-import { tasksDe } from '../games/secret-missions/tasks.de';
-import { tasksEn } from '../games/secret-missions/tasks.en';
+import { games } from '../games';
 import {
   clientMessage,
   type Admission,
   type ErrorReason,
   type ServerMessage,
-  type TaskLanguage,
 } from '../shared/protocol';
 import {
   admissionProblem,
@@ -24,8 +21,6 @@ import {
 import { viewFor } from './view';
 
 const INACTIVE_ROOM_LIFETIME_MS = 24 * 60 * 60 * 1000;
-
-const tasksByLanguage: Record<TaskLanguage, Task[]> = { en: tasksEn, de: tasksDe };
 
 type JoinResult = Admission | { error: ErrorReason };
 
@@ -79,9 +74,9 @@ export class Room extends DurableObject<Env> {
     if (!playerId) return send(socket, errorMessage('unknown-token'));
     switch (message.type) {
       case 'start':
-        return this.start(socket, room, playerId, message.language);
-      case 'caught':
-        return this.caught(socket, room, playerId);
+        return this.start(socket, room, playerId, message.game, message.options);
+      case 'action':
+        return this.act(socket, room, playerId, message.action);
       case 'end':
         return this.end(socket, room, playerId);
       case 'new-round':
@@ -99,26 +94,43 @@ export class Room extends DurableObject<Env> {
     send(socket, { type: 'room', room: viewFor(room, player.id) });
   }
 
-  private start(socket: WebSocket, room: RoomState, playerId: string, language: TaskLanguage) {
+  private start(
+    socket: WebSocket,
+    room: RoomState,
+    playerId: string,
+    gameId: string,
+    rawOptions: unknown,
+  ) {
     const problem = startProblem(room, playerId);
     if (problem) return send(socket, errorMessage(problem));
 
-    const players = playingIds(room);
-    const usedIds = room.usedTaskIds?.[language] ?? [];
-    const draw = drawTasks(tasksByLanguage[language], usedIds, players.length, Math.random);
-    room.usedTaskIds = { ...room.usedTaskIds, [language]: draw.usedIds };
-    const texts = draw.drawn.map((task) => task.text);
-    room.round = startRound(players, texts, Math.random);
+    const game = games[gameId];
+    const options = game?.options.safeParse(rawOptions);
+    if (!game || !options?.success) return send(socket, errorMessage('invalid-message'));
+
+    const id = game.id;
+    const started = game.start(playingIds(room), options.data, room.memory?.[id], Math.random);
+    if ('refusal' in started) return send(socket, errorMessage(started.refusal));
+
+    room.game = { id, state: started.state };
+    room.memory = { ...room.memory, [id]: started.memory };
     this.save(room);
     this.broadcast(room);
   }
 
-  private caught(socket: WebSocket, room: RoomState, playerId: string) {
-    if (phaseOf(room) !== 'running' || !room.round?.missions[playerId]) {
-      return send(socket, errorMessage('no-mission'));
+  private act(socket: WebSocket, room: RoomState, playerId: string, rawAction: unknown) {
+    if (phaseOf(room) !== 'running' || !room.game) {
+      return send(socket, errorMessage('round-not-running'));
     }
 
-    room.round = eliminate(room.round, playerId);
+    const game = games[room.game.id]!;
+    const action = game.actions.safeParse(rawAction);
+    if (!action.success) return send(socket, errorMessage('invalid-message'));
+
+    const result = game.act(room.game.state, playerId, action.data);
+    if ('refusal' in result) return send(socket, errorMessage(result.refusal));
+
+    room.game.state = result.state;
     this.save(room);
     this.broadcast(room);
   }
@@ -136,7 +148,7 @@ export class Room extends DurableObject<Env> {
     const problem = newRoundProblem(room, playerId);
     if (problem) return send(socket, errorMessage(problem));
 
-    delete room.round;
+    delete room.game;
     delete room.isRoundOver;
     removeLeavers(room);
     this.save(room);
@@ -146,7 +158,9 @@ export class Room extends DurableObject<Env> {
   private leave(room: RoomState, playerId: string) {
     const player = room.players.find((candidate) => candidate.id === playerId)!;
     player.hasLeft = true;
-    if (phaseOf(room) === 'running' && room.round) room.round = leave(room.round, playerId);
+    if (phaseOf(room) === 'running' && room.game) {
+      room.game.state = games[room.game.id]!.leave(room.game.state, playerId);
+    }
     // Points of someone who leaves mid-round stay in the results, so they are only removed at the next round.
     if (phaseOf(room) === 'lobby') removeLeavers(room);
     this.save(room);

@@ -17,8 +17,8 @@ export const enterRoomRequest = z.object({
 
 export const clientMessage = z.discriminatedUnion('type', [
   z.object({ type: z.literal('hello'), token: z.string() }),
-  z.object({ type: z.literal('start'), language: taskLanguage }),
-  z.object({ type: z.literal('caught') }),
+  z.object({ type: z.literal('start'), game: z.string(), options: z.unknown() }),
+  z.object({ type: z.literal('action'), action: z.unknown() }),
   z.object({ type: z.literal('end') }),
   z.object({ type: z.literal('new-round') }),
   z.object({ type: z.literal('leave') }),
@@ -55,14 +55,14 @@ export interface SecretMissionsView {
   results: Results | null;
 }
 
+export type GameView = { id: 'secret-missions'; view: SecretMissionsView };
+
 export interface RoomView {
   code: string;
   you: string;
   players: { id: string; name: string; isHost: boolean; hasLeft: boolean }[];
   phase: Phase;
-  mission: { target: string; task: string } | null;
-  isOut: boolean;
-  results: Results | null;
+  game: GameView | null;
 }
 
 export type ServerMessage =
