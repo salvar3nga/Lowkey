@@ -20,9 +20,9 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass. Siz
 
 ## Phase 2: The game
 
-- [ ] **3. Rules, spy limits and places** (M)
+- [x] **3. Rules, spy limits and places** (M)
   - Done when: `rules.ts` deals a round (place, spies, end time) and builds each player's view and the reveal; `spies.ts` has the limit table and the counts to offer; `places.en.ts` and `places.de.ts` each have at least 30 places with unique ids; the freshness memory skips played places until all were played.
-  - Verify: unit tests for every player count from 3 to 20 and every allowed spy count; a count over the limit is refused; a spy's serialized view never contains the place, in both languages; the reveal appears only when ended; the memory resets after all places were played.
+  - Verify: unit tests for every player count from 3 to 20 and every allowed spy count; a count over the limit is refused; a spy's serialized view is the same whichever place was dealt, in both languages; the reveal appears only when ended; the memory resets after all places were played.
   - Files: `src/games/out-of-place/rules.ts`, `rules.test.ts`, `spies.ts`, `places.en.ts`, `places.de.ts`, and `OutOfPlaceView` in `src/shared/protocol.ts`
   - Depends on: 1
 

@@ -1,14 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import type { Random } from './game';
 import { drawUnused } from './random';
-
-function seededRandom(seed: number): Random {
-  let state = seed;
-  return () => {
-    state = (state * 1103515245 + 12345) % 2 ** 31;
-    return state / 2 ** 31;
-  };
-}
+import { seededRandom } from './seeded-random';
 
 function items(count: number) {
   return Array.from({ length: count }, (_, i) => ({ id: `t${i + 1}`, text: `Task ${i + 1}` }));

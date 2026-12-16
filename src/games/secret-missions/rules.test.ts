@@ -6,19 +6,11 @@ import {
   startRound,
   winners,
   type Missions,
-  type Random,
   type Round,
 } from './rules';
+import { seededRandom } from '../seeded-random';
 import { tasksDe } from './tasks.de';
 import { tasksEn } from './tasks.en';
-
-function seededRandom(seed: number): Random {
-  let state = seed;
-  return () => {
-    state = (state * 1103515245 + 12345) % 2 ** 31;
-    return state / 2 ** 31;
-  };
-}
 
 function playerIds(count: number) {
   return Array.from({ length: count }, (_, i) => `p${i + 1}`);

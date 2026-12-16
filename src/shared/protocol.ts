@@ -55,6 +55,15 @@ export interface SecretMissionsView {
   results: Results | null;
 }
 
+export interface OutOfPlaceView {
+  places: string[];
+  spyCount: number;
+  /** Milliseconds since the epoch, like Date.now. */
+  endsAt: number;
+  card: { isSpy: true } | { isSpy: false; place: string };
+  reveal: { place: string; spies: string[] } | null;
+}
+
 export type GameView = { id: 'secret-missions'; view: SecretMissionsView };
 
 export interface RoomView {

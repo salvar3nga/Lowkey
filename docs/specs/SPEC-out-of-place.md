@@ -143,7 +143,7 @@ export function dealRound(
 | Level | Covers |
 |---|---|
 | Unit (rules) | For every player count from 3 to 20 and every allowed spy count: exactly that many spies, all of them playing, a place from the list, and `endsAt` as asked. The spy limit table. A count over the limit is refused. A place is not repeated until every place was played, then the memory starts over. |
-| Unit (view) | A spy's view has no place. A non-spy's view has the place. Everyone gets the same list, spy count and end time. The reveal is only in the ended view. The place name never appears anywhere in a spy's serialized view. |
+| Unit (view) | A spy's view has no place. A non-spy's view has the place. Everyone gets the same list, spy count and end time. The reveal is only in the ended view. A spy's serialized view is the same whichever place was dealt, since the list shows every place name to everyone. A non-spy's running view is the same whoever the spies are. |
 | Integration (room) | Starting with options through the real registry. `too-many-spies` and an out-of-range timer are refused. The secrecy test runs for this game too. A reload restores the same card and end time. A host can switch between Pass the Salt and Out of Place with each keeping its memory. |
 | Client | Pure functions are unit-tested: the countdown text, which spy counts to offer, toggling a crossing and its storage key. The place list is rendered with `react-dom/server`. |
 | Manual | A full round on three real phones in both languages. Cross places off, lock the phone and come back. Let the timer run out. |
