@@ -158,15 +158,15 @@ Rules are written test-first. No new test tooling.
 
 ## Success criteria
 
-- [ ] For every player count from 3 to 20, every allowed spy count deals exactly that many spies, and a larger count is refused with `too-many-spies`.
-- [ ] A spy's messages never contain the place, in either language. The secrecy test passes for Out of Place.
-- [ ] Everyone gets the same place list, spy count and end time. The ended view shows the place and the spies to everyone, and no earlier view does.
-- [ ] A room does not repeat a place until all have been played.
-- [ ] Reloading or locking the phone brings back the same card, end time and crossed-off places.
-- [ ] The timer reaches zero, says so, and nothing else happens.
-- [ ] Each language has at least 30 places.
-- [ ] The lobby lists both games. Choosing Out of Place shows its options, and Pass the Salt still plays as before.
-- [ ] The UI and place lists work in English and German, and German strings do not get cut off on a small phone.
+- [x] For every player count from 3 to 20, every allowed spy count deals exactly that many spies, and a larger count is refused with `too-many-spies`.
+- [x] A spy's messages never contain the place, in either language. The secrecy test passes for Out of Place.
+- [x] Everyone gets the same place list, spy count and end time. The ended view shows the place and the spies to everyone, and no earlier view does.
+- [x] A room does not repeat a place until all have been played.
+- [x] Reloading or locking the phone brings back the same card, end time and crossed-off places.
+- [x] The timer reaches zero, says so, and nothing else happens.
+- [x] Each language has at least 30 places.
+- [x] The lobby lists both games. Choosing Out of Place shows its options, and Pass the Salt still plays as before.
+- [x] The UI and place lists work in English and German, and German strings do not get cut off on a small phone.
 - [ ] A full round on three real phones works, from the deal to the reveal.
 
 ## Out of scope (deferred)
