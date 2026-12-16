@@ -110,7 +110,13 @@ export class Room extends DurableObject<Env> {
     if (!game || !options?.success) return send(socket, errorMessage('invalid-message'));
 
     const id = game.id;
-    const started = game.start(playingIds(room), options.data, room.memory?.[id], Math.random);
+    const started = game.start(
+      playingIds(room),
+      options.data,
+      room.memory?.[id],
+      Math.random,
+      Date.now(),
+    );
     if ('refusal' in started) return send(socket, errorMessage(started.refusal));
 
     room.game = { id, state: started.state };

@@ -8,7 +8,7 @@ const players = ['p1', 'p2', 'p3'];
 const noRandomness: Random = () => 0;
 
 function started(language: 'en' | 'de' = 'en') {
-  const result = secretMissions.start(players, { language }, undefined, Math.random);
+  const result = secretMissions.start(players, { language }, undefined, Math.random, 0);
   if ('refusal' in result) throw new Error(`Refused: ${result.refusal}`);
   return result;
 }
@@ -49,7 +49,7 @@ describe('start', () => {
 
   test('skips tasks remembered from an earlier round', () => {
     const first = started('en');
-    const second = secretMissions.start(players, { language: 'en' }, first.memory, noRandomness);
+    const second = secretMissions.start(players, { language: 'en' }, first.memory, noRandomness, 0);
     if ('refusal' in second) throw new Error(`Refused: ${second.refusal}`);
 
     const firstTasks = Object.values(first.state.missions).map((mission) => mission.task);

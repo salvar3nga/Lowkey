@@ -1,7 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
   dealMissions,
-  drawTasks,
   eliminate,
   leave,
   startRound,
@@ -80,41 +79,6 @@ describe('dealing missions', () => {
     );
 
     expect(loops.size).toBeGreaterThan(1);
-  });
-});
-
-function idTasks(count: number) {
-  return Array.from({ length: count }, (_, i) => ({ id: `t${i + 1}`, text: `Task ${i + 1}` }));
-}
-
-function idsOf(tasks: { id: string }[]) {
-  return tasks.map((task) => task.id);
-}
-
-describe('drawing tasks', () => {
-  test('draws only tasks that were not used yet', () => {
-    const { drawn } = drawTasks(idTasks(6), ['t1', 't2', 't3'], 3, seededRandom(1));
-
-    expect(idsOf(drawn).toSorted()).toEqual(['t4', 't5', 't6']);
-  });
-
-  test('adds the drawn tasks to the used ones', () => {
-    const { drawn, usedIds } = drawTasks(idTasks(10), ['t1'], 3, seededRandom(1));
-
-    expect(usedIds).toEqual(['t1', ...idsOf(drawn)]);
-  });
-
-  test('starts over from the whole list when too few unused tasks are left', () => {
-    const { drawn, usedIds } = drawTasks(idTasks(5), ['t1', 't2', 't3'], 3, seededRandom(1));
-
-    expect(drawn).toHaveLength(3);
-    expect(usedIds).toEqual(idsOf(drawn));
-  });
-
-  test('draws the same tasks for the same random numbers', () => {
-    const draw = () => drawTasks(idTasks(10), [], 4, seededRandom(42));
-
-    expect(draw()).toEqual(draw());
   });
 });
 
@@ -244,7 +208,7 @@ describe.each([
   });
 
   test('gives every task its own id', () => {
-    expect(new Set(idsOf(tasks)).size).toBe(tasks.length);
+    expect(new Set(tasks.map((task) => task.id)).size).toBe(tasks.length);
   });
 
   test.each(tasks.map((task) => task.text))('names the target in "%s"', (text) => {

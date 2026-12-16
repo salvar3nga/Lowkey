@@ -16,12 +16,13 @@ export interface Game<Options, State, View, Action, Memory> {
   id: GameId;
   options: z.ZodType<Options>;
   actions: z.ZodType<Action>;
-  /** `memory` is what this game kept from earlier rounds in the same room. */
+  /** `memory` is what this game kept from earlier rounds in the same room. `now` is in milliseconds, like Date.now. */
   start(
     players: PlayerId[],
     options: Options,
     memory: Memory | undefined,
     random: Random,
+    now: number,
   ): Refusal | { state: State; memory: Memory };
   /** The only way game state reaches a phone. */
   viewFor(state: State, playerId: PlayerId, phase: RoundPhase): View;

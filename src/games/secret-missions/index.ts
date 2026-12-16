@@ -6,7 +6,8 @@ import {
   type TaskLanguage,
 } from '../../shared/protocol';
 import type { Game } from '../game';
-import { drawTasks, eliminate, leave, startRound, winners, type Round, type Task } from './rules';
+import { drawUnused } from '../random';
+import { eliminate, leave, startRound, winners, type Round, type Task } from './rules';
 import { tasksDe } from './tasks.de';
 import { tasksEn } from './tasks.en';
 
@@ -29,7 +30,7 @@ export const secretMissions: Game<
   actions,
 
   start(players, { language }, memory, random) {
-    const draw = drawTasks(
+    const draw = drawUnused(
       tasksByLanguage[language],
       memory?.[language] ?? [],
       players.length,
