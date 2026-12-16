@@ -33,6 +33,8 @@ export const de: typeof en = {
       ],
       leaveWarning:
         'Wer hinter dir her ist, übernimmt deine Mission, und du verlässt den Raum. Das lässt sich nicht rückgängig machen.',
+      endWarning:
+        'Alle sehen dann das Ergebnis und die offenen Missionen. Das lässt sich nicht rückgängig machen.',
     },
     'out-of-place': {
       name: 'Out of Place',
@@ -46,6 +48,7 @@ export const de: typeof en = {
       ],
       leaveWarning:
         'Du verlässt den Raum, und die Runde geht ohne dich weiter. Das lässt sich nicht rückgängig machen.',
+      endWarning: 'Alle sehen dann den Ort und die Spione. Das lässt sich nicht rückgängig machen.',
     },
   },
   nextGame: 'Nächstes Spiel',
@@ -56,6 +59,8 @@ export const de: typeof en = {
   waitingForHost: 'Warte, bis der Host die Runde startet.',
   cancel: 'Abbrechen',
   endRound: 'Runde beenden',
+  endQuestion: 'Die Runde beenden?',
+  endConfirm: 'Ja, beenden',
   newRound: 'Neue Runde',
   waitingForNewRound: 'Warte, bis der Host eine neue Runde startet.',
   leave: 'Ich gehe',
@@ -92,6 +97,7 @@ export const de: typeof en = {
     placeLanguage: 'Sprache der Orte',
     spies: 'Spione',
     spyLimit: 'Mehr Spione brauchen mehr Mitspielende, damit der Tisch eine faire Chance hat.',
+    oneSpy: '1 Spion. Größere Gruppen können mehr wählen.',
     timer: 'Zeit',
     minutes: (count) => `${count} Minuten`,
     cardTitle: 'Deine Karte',

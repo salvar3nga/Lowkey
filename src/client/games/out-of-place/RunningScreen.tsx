@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { EndRoundButton } from '../../EndRoundButton';
 import { useI18n } from '../../i18n';
 import { Mat } from '../../Mat';
 import { hasLeft, isHost } from '../../players';
@@ -29,9 +30,7 @@ export function RunningScreen({ room, isConnected, onEnd }: GameScreenProps) {
       <Places code={room.code} round={view.endsAt} places={view.places} />
       {isHost(room) && (
         <div className="actions">
-          <button type="button" className="button plain" disabled={!isConnected} onClick={onEnd}>
-            {text.endRound}
-          </button>
+          <EndRoundButton game="out-of-place" isConnected={isConnected} onEnd={onEnd} />
         </div>
       )}
     </main>

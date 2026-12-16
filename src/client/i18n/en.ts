@@ -51,6 +51,8 @@ export const en = {
       ],
       leaveWarning:
         'Your hunter takes over your mission and you are removed from the room. This cannot be undone.',
+      endWarning:
+        'Every phone shows the results and the unfinished missions. This cannot be undone.',
     },
     'out-of-place': {
       name: 'Out of Place',
@@ -64,10 +66,11 @@ export const en = {
       ],
       leaveWarning:
         'You are removed from the room and the round carries on without you. This cannot be undone.',
+      endWarning: 'Every phone shows the place and the spies. This cannot be undone.',
     },
   } satisfies Record<
     GameId,
-    { name: string; blurb: string; rules: string[]; leaveWarning: string }
+    { name: string; blurb: string; rules: string[]; leaveWarning: string; endWarning: string }
   >,
   nextGame: 'Next game',
   howToPlay: 'How to play',
@@ -77,6 +80,8 @@ export const en = {
   waitingForHost: 'Waiting for the host to start the round.',
   cancel: 'Cancel',
   endRound: 'End round',
+  endQuestion: 'End the round?',
+  endConfirm: 'Yes, end it',
   newRound: 'New round',
   waitingForNewRound: 'Waiting for the host to start a new round.',
   leave: "I'm leaving",
@@ -111,6 +116,7 @@ export const en = {
     placeLanguage: 'Place language',
     spies: 'Spies',
     spyLimit: 'More spies need more players, so the table still has a fair chance.',
+    oneSpy: '1 spy. Bigger groups can choose more.',
     timer: 'Timer',
     minutes: (count: number) => `${count} minutes`,
     cardTitle: 'Your card',

@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { secretMissionsOptions } from '../../../games/secret-missions/options';
 import type { TaskLanguage } from '../../../shared/protocol';
 import { useI18n } from '../../i18n';
 import { LanguageField } from '../../LanguageField';
+import { lastOptions, rememberOptions } from '../../lastOptions';
 
 interface StartFormProps {
   isConnected: boolean;
@@ -10,7 +12,15 @@ interface StartFormProps {
 
 export function StartForm({ isConnected, onStart }: StartFormProps) {
   const { locale, text } = useI18n();
-  const [language, setLanguage] = useState<TaskLanguage>(locale);
+  const [language, setLanguage] = useState<TaskLanguage>(
+    () => lastOptions('secret-missions', secretMissionsOptions)?.language ?? locale,
+  );
+
+  function start() {
+    const options = { language };
+    rememberOptions('secret-missions', options);
+    onStart(options);
+  }
 
   return (
     <div className="actions">
@@ -19,12 +29,7 @@ export function StartForm({ isConnected, onStart }: StartFormProps) {
         value={language}
         onChange={setLanguage}
       />
-      <button
-        type="button"
-        className="button primary"
-        disabled={!isConnected}
-        onClick={() => onStart({ language })}
-      >
+      <button type="button" className="button primary" disabled={!isConnected} onClick={start}>
         {text.start}
       </button>
     </div>

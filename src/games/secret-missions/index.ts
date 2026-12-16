@@ -1,12 +1,8 @@
 import { z } from 'zod';
-import {
-  taskLanguage,
-  type Results,
-  type SecretMissionsView,
-  type TaskLanguage,
-} from '../../shared/protocol';
+import { type Results, type SecretMissionsView, type TaskLanguage } from '../../shared/protocol';
 import type { Game } from '../game';
 import { drawUnused } from '../random';
+import { secretMissionsOptions as options } from './options';
 import { eliminate, leave, startRound, winners, type Round, type Task } from './rules';
 import { tasksDe } from './tasks.de';
 import { tasksEn } from './tasks.en';
@@ -15,7 +11,6 @@ const tasksByLanguage: Record<TaskLanguage, Task[]> = { en: tasksEn, de: tasksDe
 
 export type UsedTaskIds = Partial<Record<TaskLanguage, string[]>>;
 
-const options = z.object({ language: taskLanguage });
 const actions = z.object({ type: z.literal('caught') });
 
 export const secretMissions: Game<

@@ -1,5 +1,6 @@
 import type { RoomView, SecretMissionsView } from '../../../shared/protocol';
 import { ConfirmButton } from '../../ConfirmButton';
+import { EndRoundButton } from '../../EndRoundButton';
 import { useI18n, type Messages } from '../../i18n';
 import { Mat } from '../../Mat';
 import { hasLeft, isHost, missionText, nameOf } from '../../players';
@@ -42,9 +43,7 @@ export function MissionScreen({ room, isConnected, onAction, onEnd }: MissionScr
           />
         )}
         {isHost(room) && (
-          <button type="button" className="button plain" disabled={!isConnected} onClick={onEnd}>
-            {text.endRound}
-          </button>
+          <EndRoundButton game="secret-missions" isConnected={isConnected} onEnd={onEnd} />
         )}
       </div>
     </main>

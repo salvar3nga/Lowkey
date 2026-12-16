@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { readStorage, writeStorage } from '../../storage';
 
 interface StoredCrossings {
   round: number;
@@ -41,21 +42,4 @@ export function useCrossedOff(code: string, round: number) {
   }
 
   return { crossed, toggle };
-}
-
-// Storage can be missing, for example in some private modes. The list then only lives in memory.
-function readStorage(key: string) {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function writeStorage(key: string, value: string) {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // Nothing to do: the crossings still work until the page reloads.
-  }
 }
