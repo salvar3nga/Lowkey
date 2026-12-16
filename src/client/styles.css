@@ -42,6 +42,12 @@
   --on-game-ink: var(--board);
 }
 
+.game-out-of-place {
+  --game-ink: oklch(0.46 0.14 335);
+  --game-ink-deep: oklch(0.32 0.09 335);
+  --on-game-ink: var(--board);
+}
+
 ::selection {
   background: var(--game-ink);
   color: var(--on-game-ink);

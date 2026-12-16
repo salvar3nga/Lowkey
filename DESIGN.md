@@ -11,6 +11,8 @@ colors:
   shadow: "oklch(0.12 0.02 158)"
   cobalt: "oklch(0.52 0.19 265)"
   cobalt-deep: "oklch(0.33 0.12 265)"
+  plum: "oklch(0.46 0.14 335)"
+  plum-deep: "oklch(0.32 0.09 335)"
 typography:
   display:
     fontFamily: "Archivo, system-ui, sans-serif"
@@ -168,6 +170,8 @@ A strict ink economy: felt, board, the game's ink, and pencil. Nothing else carr
 ### Primary
 - **Cobalt** (oklch(0.52 0.19 265)): Pass the Salt's game ink. Fills the face of the mission mat and the primary button inside a Pass the Salt room. Text on it is board.
 - **Cobalt Deep** (oklch(0.33 0.12 265)): The back of the mat, where the mission is printed. Dimmer than the front so a turned-over mat glares less across the table.
+- **Plum** (oklch(0.46 0.14 335)): Out of Place's game ink. Fills the face of its mat and the primary button inside an Out of Place room. Text on it is board, at 6.3:1 (4.9:1 on hover).
+- **Plum Deep** (oklch(0.32 0.09 335)): The back of the Out of Place mat, where the place or "Spy" is printed. Board on it is 10.8:1.
 
 ### Neutral
 - **Felt** (oklch(0.235 0.028 158)): The page ground, and text on a pulp-filled button. `theme-color` in index.html is its hex approximation (#16211b).
@@ -241,7 +245,7 @@ Open item: felt and mat are flat fills. No raster grain, pulp texture, logo or p
 
 ### Buttons
 Calm, full-width, 3.25rem tall, 650 weight, 0.75rem radius, 1.5px border slot (transparent unless outlined). Color transitions run 150ms.
-- **Primary**: game-ink fill, on-game-ink text. Cobalt with board text in a Pass the Salt room; pulp with felt text on the house screens. Hover (pointer devices only) mixes 10% white into the ink. One per screen.
+- **Primary**: game-ink fill, on-game-ink text. Cobalt with board text in a Pass the Salt room, plum with board text in an Out of Place room; pulp with felt text on the house screens. Hover (pointer devices only) mixes 10% white into the ink. One per screen.
 - **Plain**: pulp fill, felt text. Used for the strong action on a screen whose mat already holds the game ink ("End round" on the mission screen), so cobalt stays on the mat.
 - **Secondary**: transparent with a felt-edge outline and board text. Hover fills Felt Raised. Used for "I've been got", "Create a new room", and Cancel in dialogs.
 - **Quiet**: text only, pencil, 500 weight, 2.75rem tall. Hover turns it board. Used for "I'm leaving".

@@ -50,7 +50,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass. Siz
   - Files: `src/client/games/out-of-place/countdown.ts`, `countdown.test.ts`, `RunningScreen.tsx`, `src/client/i18n/en.ts`, `de.ts`
   - Depends on: 4
 
-- [ ] **7. Ink and polish** (M)
+- [x] **7. Ink and polish** (M)
   - Done when: Out of Place has its own game ink on the card and the primary button, defined in `styles.css` and recorded in `DESIGN.md`; text on the ink has at least 4.5:1 contrast; German text does not get cut off on a 360px-wide window.
   - Verify: screenshots at 360px in both languages for the lobby, the card face down and up, the list, and the reveal. Compute the contrast ratio.
   - Files: `src/client/styles.css`, `DESIGN.md`, the screens as needed
