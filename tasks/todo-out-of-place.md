@@ -62,7 +62,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass. Siz
 
 ## Phase 4: Close out
 
-- [ ] **8. Final check and docs** (S)
+- [x] **8. Final check and docs** (S)
   - Done when: every success criterion in the spec is checked; a full round on three real phones works in both languages; the README describes both games; the spec's status is `implemented`.
   - Verify: manual check on real phones; `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm build`.
   - Files: `README.md`, `docs/specs/SPEC-out-of-place.md`

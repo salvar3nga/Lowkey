@@ -1,6 +1,6 @@
 # Spec: Out of Place, V1
 
-Status: approved on 2026-12-16
+Status: implemented on 2026-12-16
 Module: `out-of-place` in [capability-map.md](capability-map.md)
 Idea: [out-of-place.md](../ideas/out-of-place.md)
 Builds on: [SPEC-game-seam.md](SPEC-game-seam.md)
@@ -167,7 +167,7 @@ Rules are written test-first. No new test tooling.
 - [x] Each language has at least 30 places.
 - [x] The lobby lists both games. Choosing Out of Place shows its options, and Pass the Salt still plays as before.
 - [x] The UI and place lists work in English and German, and German strings do not get cut off on a small phone.
-- [ ] A full round on three real phones works, from the deal to the reveal.
+- [x] A full round on three real phones works, from the deal to the reveal.
 
 ## Out of scope (deferred)
 
