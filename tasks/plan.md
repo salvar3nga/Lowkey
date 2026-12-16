@@ -1,6 +1,6 @@
 # Implementation Plan: Secret Missions, V1
 
-Source spec: [SPEC.md](../SPEC.md). Task details and progress: [todo.md](todo.md).
+Source spec: [SPEC-secret-missions.md](../docs/specs/SPEC-secret-missions.md). Task details and progress: [todo.md](todo.md).
 
 ## Overview
 

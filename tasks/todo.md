@@ -101,9 +101,9 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass once
   - Depends on: 13
 
 - [x] **15. Final check and deploy** (S)
-  - Done when: every success criterion in `SPEC.md` is checked off on real phones; the README explains how to run and deploy.
+  - Done when: every success criterion in `docs/specs/SPEC-secret-missions.md` is checked off on real phones; the README explains how to run and deploy.
   - Verify: full round on three phones in both languages; time the setup.
-  - Files: `SPEC.md`, `README.md`
+  - Files: `docs/specs/SPEC-secret-missions.md`, `README.md`
   - Depends on: 14, and the owner's go-ahead to deploy
 
 ### Checkpoint: ready for a real dinner

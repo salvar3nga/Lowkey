@@ -1,7 +1,7 @@
 # Spec: Secret Missions, V1
 
 Status: approved on 2026-12-13
-Intent: [docs/intent/secret-missions.md](docs/intent/secret-missions.md)
+Intent: [docs/intent/secret-missions.md](../intent/secret-missions.md)
 
 ## Objective
 
@@ -101,7 +101,7 @@ src/
   client/                  React screens
     i18n/                  Menu text: en.ts, de.ts
   shared/                  Message types and schemas used by client and server
-SPEC.md
+docs/specs/
 docs/intent/
 ```
 

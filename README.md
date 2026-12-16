@@ -68,7 +68,7 @@ You need a Cloudflare account with a `workers.dev` subdomain. Log in once with `
 - **Menu text**: [`src/client/i18n/`](src/client/i18n), one file per language. A missing string is a type error, so nothing gets left untranslated
 - **Room limits**: player count and name length are in [`protocol.ts`](src/shared/protocol.ts)
 
-The full rules and design decisions are in [SPEC.md](SPEC.md).
+The full rules and design decisions are in [the Secret Missions spec](docs/specs/SPEC-secret-missions.md).
 
 ---
 
