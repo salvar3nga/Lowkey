@@ -1,0 +1,22 @@
+import type { ComponentType } from 'react';
+import type { RoomView } from '../../shared/protocol';
+
+export interface StartFormProps {
+  isConnected: boolean;
+  onStart: (options: unknown) => void;
+}
+
+export interface GameScreenProps {
+  room: RoomView;
+  isConnected: boolean;
+  onAction: (action: unknown) => void;
+  onEnd: () => void;
+  onNewRound: () => void;
+}
+
+export interface ClientGame {
+  accentClass: string;
+  StartForm: ComponentType<StartFormProps>;
+  RunningScreen: ComponentType<GameScreenProps>;
+  ResultsScreen: ComponentType<GameScreenProps>;
+}

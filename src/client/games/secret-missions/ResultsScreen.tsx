@@ -1,17 +1,19 @@
-import type { Results, RoomView } from '../shared/protocol';
-import { useI18n } from './i18n';
-import { isHost, missionText, nameOf } from './players';
+import type { RoomView } from '../../../shared/protocol';
+import { useI18n } from '../../i18n';
+import { isHost, missionText, nameOf } from '../../players';
 import { Tally } from './Tally';
+import { secretMissionsViewOf } from './view';
 
 interface ResultsScreenProps {
   room: RoomView;
-  results: Results;
   isConnected: boolean;
   onNewRound: () => void;
 }
 
-export function ResultsScreen({ room, results, isConnected, onNewRound }: ResultsScreenProps) {
+export function ResultsScreen({ room, isConnected, onNewRound }: ResultsScreenProps) {
   const { text } = useI18n();
+  const results = secretMissionsViewOf(room)?.results;
+  if (!results) return null;
   const winnerNames = results.winners.map((id) => nameOf(room, id));
 
   return (

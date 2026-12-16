@@ -33,7 +33,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass. Siz
 
 ## Phase 2: Client seam
 
-- [ ] **5. Client registry and moved screens** (M)
+- [x] **5. Client registry and moved screens** (M)
   - Done when: `src/client/games/index.ts` maps each game id to its options form, running screen, results screen and accent class; the Pass the Salt screens live under `src/client/games/secret-missions/`; `App.tsx` no longer names a game; the task-language control is a shared component.
   - Verify: `pnpm dev` with two windows: lobby, mission, "I've been got", results and the German task list all behave as before.
   - Files: `src/client/games/index.ts`, `src/client/games/secret-missions/*`, `src/client/App.tsx`, `src/client/LobbyScreen.tsx`, and a shared language control

@@ -13,11 +13,10 @@ import {
 } from './i18n';
 import { forgetIdentity, restoreIdentity, saveIdentity } from './identity';
 import { inviteUrl } from './invite';
+import { clientGames, firstGameId } from './games';
 import { LobbyScreen } from './LobbyScreen';
 import { LocaleSwitch } from './LocaleSwitch';
-import { MissionScreen } from './MissionScreen';
 import { hasLeft, isHost } from './players';
-import { ResultsScreen } from './ResultsScreen';
 import { useRoom } from './useRoom';
 
 export function App() {
@@ -98,8 +97,9 @@ function RoomScreen(props: RoomScreenProps) {
       </>
     );
   const playingCount = room.players.filter((player) => !player.hasLeft).length;
+  const game = room.game ? clientGames[room.game.id] : undefined;
   return (
-    <div className="room game-pass-the-salt">
+    <div className={`room ${(game ?? clientGames[firstGameId]).accentClass}`}>
       <TopBar
         onSwitchLocale={props.onSwitchLocale}
         isInRoom
@@ -115,26 +115,23 @@ function RoomScreen(props: RoomScreenProps) {
         </p>
       )}
       {room.phase === 'lobby' && (
-        <LobbyScreen
-          room={room}
-          isConnected={isConnected}
-          onStart={(language) => start('secret-missions', { language })}
-        />
+        <LobbyScreen room={room} isConnected={isConnected} onStart={start} />
       )}
-      {room.phase === 'running' && room.game && (
-        <MissionScreen
+      {game && room.phase === 'running' && (
+        <game.RunningScreen
           room={room}
-          view={room.game.view}
           isConnected={isConnected}
-          onCaught={() => act({ type: 'caught' })}
+          onAction={act}
           onEnd={end}
+          onNewRound={newRound}
         />
       )}
-      {room.game?.view.results && (
-        <ResultsScreen
+      {game && room.phase === 'ended' && (
+        <game.ResultsScreen
           room={room}
-          results={room.game.view.results}
           isConnected={isConnected}
+          onAction={act}
+          onEnd={end}
           onNewRound={newRound}
         />
       )}

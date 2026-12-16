@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { MIN_PLAYERS, taskLanguage, type RoomView, type TaskLanguage } from '../shared/protocol';
+import { MIN_PLAYERS, type GameId, type RoomView } from '../shared/protocol';
+import { clientGames, firstGameId } from './games';
 import { useI18n } from './i18n';
 import { inviteUrl } from './invite';
 import { InviteQr } from './InviteQr';
@@ -8,13 +8,13 @@ import { isHost } from './players';
 interface LobbyScreenProps {
   room: RoomView;
   isConnected: boolean;
-  onStart: (language: TaskLanguage) => void;
+  onStart: (game: GameId, options: unknown) => void;
 }
 
 export function LobbyScreen({ room, isConnected, onStart }: LobbyScreenProps) {
   const link = inviteUrl(location.origin, room.code);
-  const { locale, text } = useI18n();
-  const [language, setLanguage] = useState<TaskLanguage>(locale);
+  const { text } = useI18n();
+  const { StartForm } = clientGames[firstGameId];
   const playingCount = room.players.filter((player) => !player.hasLeft).length;
   const hasEnoughPlayers = playingCount >= MIN_PLAYERS;
 
@@ -46,29 +46,7 @@ export function LobbyScreen({ room, isConnected, onStart }: LobbyScreenProps) {
         ))}
       </ul>
       {isHost(room) && hasEnoughPlayers && (
-        <div className="actions">
-          <label>
-            {text.taskLanguage}
-            <select
-              value={language}
-              onChange={(event) => setLanguage(taskLanguage.parse(event.target.value))}
-            >
-              {taskLanguage.options.map((option) => (
-                <option key={option} value={option}>
-                  {text.languageNames[option]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="button"
-            className="button primary"
-            disabled={!isConnected}
-            onClick={() => onStart(language)}
-          >
-            {text.start}
-          </button>
-        </div>
+        <StartForm isConnected={isConnected} onStart={(options) => onStart(firstGameId, options)} />
       )}
       {!hasEnoughPlayers && <p className="hint">{text.waitingForPlayers(MIN_PLAYERS)}</p>}
       {!isHost(room) && hasEnoughPlayers && <p className="hint">{text.waitingForHost}</p>}

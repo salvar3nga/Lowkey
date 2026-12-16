@@ -1,19 +1,21 @@
-import type { RoomView, SecretMissionsView } from '../shared/protocol';
-import { ConfirmButton } from './ConfirmButton';
-import { useI18n, type Messages } from './i18n';
+import type { RoomView, SecretMissionsView } from '../../../shared/protocol';
+import { ConfirmButton } from '../../ConfirmButton';
+import { useI18n, type Messages } from '../../i18n';
+import { hasLeft, isHost, missionText, nameOf } from '../../players';
 import { MissionMat } from './MissionMat';
-import { hasLeft, isHost, missionText, nameOf } from './players';
+import { secretMissionsViewOf } from './view';
 
 interface MissionScreenProps {
   room: RoomView;
-  view: SecretMissionsView;
   isConnected: boolean;
-  onCaught: () => void;
+  onAction: (action: unknown) => void;
   onEnd: () => void;
 }
 
-export function MissionScreen({ room, view, isConnected, onCaught, onEnd }: MissionScreenProps) {
+export function MissionScreen({ room, isConnected, onAction, onEnd }: MissionScreenProps) {
   const { text } = useI18n();
+  const view = secretMissionsViewOf(room);
+  if (!view) return null;
   const { mission } = view;
 
   return (
@@ -33,7 +35,7 @@ export function MissionScreen({ room, view, isConnected, onCaught, onEnd }: Miss
             warning={text.caughtWarning}
             confirmLabel={text.caughtConfirm}
             disabled={!isConnected}
-            onConfirm={onCaught}
+            onConfirm={() => onAction({ type: 'caught' })}
           />
         )}
         {isHost(room) && (
