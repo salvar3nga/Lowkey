@@ -1,4 +1,4 @@
-import { MAX_PLAYERS, MIN_PLAYERS, type GameId, type RoomView } from '../shared/protocol';
+import { MIN_PLAYERS, type GameId, type RoomView } from '../shared/protocol';
 import { GamePicker } from './GamePicker';
 import { GameRules } from './GameRules';
 import { clientGames, gameIds } from './games';
@@ -26,10 +26,16 @@ export function LobbyScreen({ room, isConnected, onChoose, onStart }: LobbyScree
   return (
     <main className={game?.accentClass}>
       <h1 className="display">{text.roomTitle(room.code)}</h1>
-      <p className="invite">
-        {text.invite} <a href={link}>{link}</a>
-      </p>
-      <InviteQr link={link} label={text.inviteQr} />
+      {/* Open while people are still arriving; it closes once there are enough to play. */}
+      <details className="disclosure" open={!hasEnoughPlayers}>
+        <summary>{text.inviteToggle}</summary>
+        <div className="disclosure-body">
+          <p className="invite">
+            {text.invite} <a href={link}>{link}</a>
+          </p>
+          <InviteQr link={link} label={text.inviteQr} />
+        </div>
+      </details>
       <h2 className="list-heading">
         {text.playersTitle}
         <span className="row-count">{room.players.length}</span>
@@ -52,11 +58,7 @@ export function LobbyScreen({ room, isConnected, onChoose, onStart }: LobbyScree
       </ul>
       {isHost(room) && showList && (
         <GamePicker
-          games={gameIds.map((id) => ({
-            id,
-            ...text.games[id],
-            meta: text.playerRange(MIN_PLAYERS, MAX_PLAYERS),
-          }))}
+          games={gameIds.map((id) => ({ id, ...text.games[id] }))}
           selected={active}
           onSelect={onChoose}
         />

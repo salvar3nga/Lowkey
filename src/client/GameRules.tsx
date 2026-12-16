@@ -5,7 +5,7 @@ export function GameRules({ game }: { game: GameId }) {
   const { text } = useI18n();
 
   return (
-    <details className="rules">
+    <details className="disclosure">
       <summary>{text.howToPlay}</summary>
       <ol>
         {text.games[game].rules.map((rule) => (

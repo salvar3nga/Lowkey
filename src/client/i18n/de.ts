@@ -12,6 +12,7 @@ export const de: typeof en = {
   connecting: 'Verbindung wird hergestellt …',
   reconnecting: 'Verbindung verloren. Verbinde neu …',
   roomTitle: (code) => `Raum ${code}`,
+  inviteToggle: 'Einladungslink und QR-Code',
   invite: 'Lade andere mit diesem Link ein:',
   inviteQr: 'QR-Code des Einladungslinks',
   playersTitle: 'Mitspielende',
@@ -19,12 +20,12 @@ export const de: typeof en = {
   you: 'du',
   host: 'Host',
   chooseGame: 'Spiel wählen',
-  playerRange: (min, max) => `${min} bis ${max} Mitspielende`,
   games: {
     'secret-missions': {
       name: 'Pass the Salt',
       blurb:
         'Alle bekommen heimlich ein Ziel und eine kleine Aufgabe. Schaffst du sie, übernimmst du die Mission deines Ziels.',
+      meta: 'Läuft den ganzen Abend nebenbei',
       rules: [
         'Dein Deckel zeigt eine Person am Tisch und eine kleine Aufgabe, zum Beispiel, dass sie dir das Salz reicht.',
         'Bring sie dazu, ohne dich zu verraten, und sag ihr dann leise, dass sie erwischt ist.',
@@ -40,6 +41,7 @@ export const de: typeof en = {
       name: 'Out of Place',
       blurb:
         'Alle kennen den geheimen Ort, nur der Spion nicht. Fragt euch gegenseitig aus und findet heraus, wer nicht dazugehört.',
+      meta: '6 bis 10 Minuten, alle reden mit',
       rules: [
         'Alle Deckel zeigen denselben geheimen Ort, nur beim Spion steht „Spion“.',
         'Stellt euch reihum Fragen zum Ort. Antwortet so, dass die anderen merken, dass ihr ihn kennt, ohne ihn zu verraten.',

@@ -30,6 +30,7 @@ export const en = {
   connecting: 'Connecting…',
   reconnecting: 'Connection lost. Reconnecting…',
   roomTitle: (code: string) => `Room ${code}`,
+  inviteToggle: 'Invite link and QR code',
   invite: 'Invite others with this link:',
   inviteQr: 'QR code of the invite link',
   playersTitle: 'Players',
@@ -37,12 +38,12 @@ export const en = {
   you: 'you',
   host: 'host',
   chooseGame: 'Choose a game',
-  playerRange: (min: number, max: number) => `${min} to ${max} players`,
   games: {
     'secret-missions': {
       name: 'Pass the Salt',
       blurb:
         'Everyone gets a secret target and a small task. Pull it off and take over their mission.',
+      meta: 'Plays quietly all evening',
       rules: [
         'Your mat shows a target at the table and a small task, like getting them to pass you the salt.',
         "Get them to do it without giving yourself away, then quietly tell them they've been got.",
@@ -58,6 +59,7 @@ export const en = {
       name: 'Out of Place',
       blurb:
         "Everyone knows the secret place except the spy. Question each other and work out who doesn't belong.",
+      meta: '6 to 10 minutes, everyone talks',
       rules: [
         'Every mat shows the same secret place, except a spy’s, which says “Spy”.',
         'Take turns asking each other questions about the place. Answer so the others can tell you know it, without giving it away.',
@@ -70,7 +72,14 @@ export const en = {
     },
   } satisfies Record<
     GameId,
-    { name: string; blurb: string; rules: string[]; leaveWarning: string; endWarning: string }
+    {
+      name: string;
+      blurb: string;
+      meta: string;
+      rules: string[];
+      leaveWarning: string;
+      endWarning: string;
+    }
   >,
   nextGame: 'Next game',
   howToPlay: 'How to play',
