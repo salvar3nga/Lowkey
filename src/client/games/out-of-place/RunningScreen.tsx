@@ -2,6 +2,8 @@ import { useI18n } from '../../i18n';
 import { Mat } from '../../Mat';
 import { hasLeft, isHost } from '../../players';
 import type { GameScreenProps } from '../game';
+import { PlaceList } from './PlaceList';
+import { useCrossedOff } from './useCrossedOff';
 import { outOfPlaceViewOf } from './view';
 
 export function RunningScreen({ room, isConnected, onEnd }: GameScreenProps) {
@@ -21,6 +23,7 @@ export function RunningScreen({ room, isConnected, onEnd }: GameScreenProps) {
         </Mat>
       )}
       <p className="hint">{text.outOfPlace.spyCount(view.spyCount)}</p>
+      <Places code={room.code} round={view.endsAt} places={view.places} />
       {isHost(room) && (
         <div className="actions">
           <button type="button" className="button plain" disabled={!isConnected} onClick={onEnd}>
@@ -29,5 +32,24 @@ export function RunningScreen({ room, isConnected, onEnd }: GameScreenProps) {
         </div>
       )}
     </main>
+  );
+}
+
+interface PlacesProps {
+  code: string;
+  round: number;
+  places: string[];
+}
+
+function Places({ code, round, places }: PlacesProps) {
+  const { text } = useI18n();
+  const { crossed, toggle } = useCrossedOff(code, round);
+
+  return (
+    <section>
+      <h2>{text.outOfPlace.placesTitle}</h2>
+      <p className="hint">{text.outOfPlace.crossOffHint}</p>
+      <PlaceList places={places} crossed={crossed} onToggle={toggle} />
+    </section>
   );
 }

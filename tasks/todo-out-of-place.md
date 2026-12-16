@@ -38,7 +38,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass. Siz
 
 ## Phase 3: The details
 
-- [ ] **5. Place list with private crossing-off** (M)
+- [x] **5. Place list with private crossing-off** (M)
   - Done when: the running screen lists all places; tapping one crosses it off; crossings survive a reload and a locked phone and start fresh in a new round; nothing about crossings is sent to the server.
   - Verify: unit tests for toggling a crossing and for the storage key; the list rendered with `react-dom/server` shows crossed places; manual check: cross some, reload, lock and unlock.
   - Files: `src/client/games/out-of-place/PlaceList.tsx`, `useCrossedOff.ts`, `RunningScreen.tsx`, tests, `src/client/styles.css`

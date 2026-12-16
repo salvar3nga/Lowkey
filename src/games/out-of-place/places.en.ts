@@ -12,6 +12,7 @@ export const placesEn: Place[] = [
   { id: 'cinema', name: 'Cinema' },
   { id: 'cruise-ship', name: 'Cruise ship' },
   { id: 'dentist', name: 'Dentist' },
+  { id: 'farm', name: 'Farm' },
   { id: 'fire-station', name: 'Fire station' },
   { id: 'football-stadium', name: 'Football stadium' },
   { id: 'gym', name: 'Gym' },
@@ -32,5 +33,4 @@ export const placesEn: Place[] = [
   { id: 'theatre', name: 'Theatre' },
   { id: 'wedding', name: 'Wedding' },
   { id: 'zoo', name: 'Zoo' },
-  { id: 'farm', name: 'Farm' },
 ];

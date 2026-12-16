@@ -95,6 +95,8 @@ export const en = {
     cardTitle: 'Your card',
     flipHint: 'Tap the mat to see your place. It turns back over by itself.',
     spy: 'Spy',
+    placesTitle: 'Places',
+    crossOffHint: 'Tap a place to cross it off. Only you see this.',
     spyCount: (count: number) =>
       count === 1 ? '1 spy at the table' : `${count} spies at the table`,
     revealTitle: 'The reveal',

@@ -78,6 +78,8 @@ export const de: typeof en = {
     cardTitle: 'Deine Karte',
     flipHint: 'Tippe auf den Deckel, um deinen Ort zu sehen. Er dreht sich von selbst wieder um.',
     spy: 'Spion',
+    placesTitle: 'Orte',
+    crossOffHint: 'Tippe auf einen Ort, um ihn durchzustreichen. Nur du siehst das.',
     spyCount: (count) => (count === 1 ? '1 Spion am Tisch' : `${count} Spione am Tisch`),
     revealTitle: 'Auflösung',
     placeWas: (place) => `Der Ort war: ${place}.`,
