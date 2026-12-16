@@ -11,6 +11,7 @@ import {
   createPlayer,
   endProblem,
   isInRoom,
+  isLegacyRoom,
   newRoundProblem,
   phaseOf,
   playingIds,
@@ -191,7 +192,8 @@ export class Room extends DurableObject<Env> {
   }
 
   private load() {
-    return this.ctx.storage.kv.get<RoomState>('room');
+    const room = this.ctx.storage.kv.get<RoomState>('room');
+    return room && !isLegacyRoom(room) ? room : undefined;
   }
 
   private save(room: RoomState) {

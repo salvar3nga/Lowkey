@@ -795,3 +795,33 @@ describe('what each game deals', () => {
     },
   );
 });
+
+describe('a room stored by an older version', () => {
+  async function storedWithOldShape() {
+    const host = await createRoom('Ana');
+    await runInDurableObject(roomStub(host.code), (_room, state) => {
+      const stored = state.storage.kv.get<object>('room');
+      state.storage.kv.put('room', {
+        ...stored,
+        round: { missions: {}, scores: {}, out: [] },
+        usedTaskIds: { en: [] },
+      });
+    });
+    return host;
+  }
+
+  test('is unknown to anyone joining', async () => {
+    const host = await storedWithOldShape();
+
+    const response = await post(`/api/rooms/${host.code}/players`, { name: 'Ben' });
+
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: 'unknown-room' });
+  });
+
+  test('is unknown to a player reconnecting', async () => {
+    const host = await storedWithOldShape();
+
+    expect(await (await connect(host)).next()).toEqual({ type: 'error', reason: 'unknown-room' });
+  });
+});

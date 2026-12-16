@@ -16,6 +16,11 @@ export interface RoomState {
   memory?: Partial<Record<GameId, unknown>>;
 }
 
+// Before games became pluggable, a room kept its round and task memory at the top level.
+export function isLegacyRoom(stored: object) {
+  return 'round' in stored || 'usedTaskIds' in stored;
+}
+
 export function phaseOf(room: RoomState): Phase {
   if (!room.game) return 'lobby';
   return room.isRoundOver ? 'ended' : 'running';

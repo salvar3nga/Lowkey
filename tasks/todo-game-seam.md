@@ -17,15 +17,15 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass. Siz
 
 ### Checkpoint: server proof
 
-- [ ] The stub-game and secrecy tests pass. Review before any client work builds on the new shape.
+- [x] The stub-game and secrecy tests pass. Review before any client work builds on the new shape.
 
-- [ ] **3. Old rooms reset** (S)
+- [x] **3. Old rooms reset** (S)
   - Done when: a room stored in the old shape behaves as an unknown room (join and reconnect report "room not found") and the worker does not crash.
   - Verify: a test that writes an old-shape room into storage, then joins and reconnects.
   - Files: `src/room/room.ts`, `src/room/room.test.ts`
   - Depends on: 2
 
-- [ ] **4. Import boundary lint rule** (S)
+- [x] **4. Import boundary lint rule** (S)
   - Done when: ESLint fails if `src/room/` or `src/shared/` imports from `src/games/secret-missions/`.
   - Verify: add a temporary import and see lint fail; remove it and see lint pass.
   - Files: `eslint.config.js`

@@ -22,5 +22,22 @@ export default defineConfig(
       ],
     },
   },
+  {
+    files: ['src/room/**/*.ts', 'src/shared/**/*.ts'],
+    ignores: ['**/*.test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['**/games/secret-missions', '**/games/secret-missions/**'],
+              message: 'The shell knows games only through the registry in games/index.ts.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   prettier,
 );
