@@ -8,6 +8,9 @@ export const ROOM_CODE_LENGTH = 4;
 export const taskLanguage = z.enum(['en', 'de']);
 export type TaskLanguage = z.infer<typeof taskLanguage>;
 
+export const gameId = z.enum(['secret-missions']);
+export type GameId = z.infer<typeof gameId>;
+
 export const enterRoomRequest = z.object({
   name: z.string().trim().min(1).max(MAX_NAME_LENGTH),
 });
@@ -22,14 +25,16 @@ export const clientMessage = z.discriminatedUnion('type', [
 ]);
 export type ClientMessage = z.infer<typeof clientMessage>;
 
+export type GameRefusal = 'no-mission';
+
 export type ErrorReason =
+  | GameRefusal
   | 'invalid-name'
   | 'name-taken'
   | 'room-full'
   | 'round-running'
   | 'not-host'
   | 'too-few-players'
-  | 'no-mission'
   | 'round-not-running'
   | 'round-not-ended'
   | 'unknown-room'
@@ -42,6 +47,12 @@ export interface Results {
   scores: { id: string; eliminations: number }[];
   winners: string[];
   unfinished: { hunter: string; target: string; task: string }[];
+}
+
+export interface SecretMissionsView {
+  mission: { target: string; task: string } | null;
+  isOut: boolean;
+  results: Results | null;
 }
 
 export interface RoomView {

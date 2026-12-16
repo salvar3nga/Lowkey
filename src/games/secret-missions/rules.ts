@@ -1,7 +1,6 @@
-export type PlayerId = string;
+import type { PlayerId, Random } from '../game';
 
-/** Returns a number in [0, 1), like Math.random. */
-export type Random = () => number;
+export type { PlayerId, Random };
 
 export interface Task {
   id: string;
