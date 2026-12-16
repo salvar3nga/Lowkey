@@ -95,6 +95,8 @@ export const en = {
     cardTitle: 'Your card',
     flipHint: 'Tap the mat to see your place. It turns back over by itself.',
     spy: 'Spy',
+    timeLeft: (time: string) => `${time} left`,
+    timeUp: "Time's up",
     placesTitle: 'Places',
     crossOffHint: 'Tap a place to cross it off. Only you see this.',
     spyCount: (count: number) =>

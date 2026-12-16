@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react';
 import { useI18n } from '../../i18n';
 import { Mat } from '../../Mat';
 import { hasLeft, isHost } from '../../players';
 import type { GameScreenProps } from '../game';
+import { secondsLeft, timeLeftText } from './countdown';
 import { PlaceList } from './PlaceList';
 import { useCrossedOff } from './useCrossedOff';
 import { outOfPlaceViewOf } from './view';
@@ -22,6 +24,7 @@ export function RunningScreen({ room, isConnected, onEnd }: GameScreenProps) {
           <span className="mat-target">{card.isSpy ? text.outOfPlace.spy : card.place}</span>
         </Mat>
       )}
+      <Countdown endsAt={view.endsAt} />
       <p className="hint">{text.outOfPlace.spyCount(view.spyCount)}</p>
       <Places code={room.code} round={view.endsAt} places={view.places} />
       {isHost(room) && (
@@ -32,6 +35,25 @@ export function RunningScreen({ room, isConnected, onEnd }: GameScreenProps) {
         </div>
       )}
     </main>
+  );
+}
+
+function Countdown({ endsAt }: { endsAt: number }) {
+  const { text } = useI18n();
+  const [now, setNow] = useState(Date.now);
+  const seconds = secondsLeft(endsAt, now);
+  const isTimeUp = seconds === 0;
+
+  useEffect(() => {
+    if (isTimeUp) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [isTimeUp]);
+
+  return (
+    <p className="countdown" role="timer">
+      {isTimeUp ? text.outOfPlace.timeUp : text.outOfPlace.timeLeft(timeLeftText(seconds))}
+    </p>
   );
 }
 

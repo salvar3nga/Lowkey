@@ -44,7 +44,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass. Siz
   - Files: `src/client/games/out-of-place/PlaceList.tsx`, `useCrossedOff.ts`, `RunningScreen.tsx`, tests, `src/client/styles.css`
   - Depends on: 4
 
-- [ ] **6. Shared timer** (S)
+- [x] **6. Shared timer** (S)
   - Done when: the running screen shows the time left as minutes and seconds, counting down from the server's end time; at zero it says time is up and nothing else happens; a reload shows the right time left.
   - Verify: unit tests for the countdown text, including zero and past zero; manual check with a one-minute override that is removed afterwards.
   - Files: `src/client/games/out-of-place/countdown.ts`, `countdown.test.ts`, `RunningScreen.tsx`, `src/client/i18n/en.ts`, `de.ts`
