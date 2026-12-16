@@ -26,7 +26,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass. Siz
   - Files: `src/games/out-of-place/rules.ts`, `rules.test.ts`, `spies.ts`, `places.en.ts`, `places.de.ts`, and `OutOfPlaceView` in `src/shared/protocol.ts`
   - Depends on: 1
 
-- [ ] **4. The game registered, with a bare client** (L, see risks in the plan)
+- [x] **4. The game registered, with a bare client** (L, see risks in the plan)
   - Done when: `out-of-place` is a `gameId`; `GameView` and `GameRefusal` have their new members; the game is in the server list; the lint rule covers it; a bare client has a start form (language, spies, timer), a card that shows the place or "Spy", and the reveal with the shared new-round button; the lobby shows both games; menu text exists in both languages.
   - Verify: room tests through the real registry: a start with options, `too-many-spies`, an out-of-range timer is refused, the secrecy test runs for this game, a reload restores the same card, a host switches between the two games and each keeps its memory. `pnpm dev`: play a round with a browser host and two scripted players, in English and German.
   - Files: `src/shared/protocol.ts`, `src/games/index.ts`, `src/games/out-of-place/index.ts`, `eslint.config.js`, `src/client/games/index.ts`, `src/client/games/out-of-place/*`, `src/client/i18n/en.ts`, `de.ts`, `src/room/room.test.ts`

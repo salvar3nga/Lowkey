@@ -26,6 +26,11 @@ export const de: typeof en = {
       blurb:
         'Alle bekommen heimlich ein Ziel und eine kleine Aufgabe. Schaffst du sie, übernimmst du die Mission deines Ziels.',
     },
+    'out-of-place': {
+      name: 'Out of Place',
+      blurb:
+        'Alle kennen den geheimen Ort, nur der Spion nicht. Fragt euch gegenseitig aus und findet heraus, wer nicht dazugehört.',
+    },
   },
   start: 'Runde starten',
   taskLanguage: 'Sprache der Aufgaben',
@@ -64,6 +69,21 @@ export const de: typeof en = {
   notPlaying: 'Du spielst nicht mit. Als Host kannst du die Runde trotzdem beenden.',
   notPlayingLabel: 'spielt nicht mit',
   leftLabel: 'gegangen',
+  outOfPlace: {
+    placeLanguage: 'Sprache der Orte',
+    spies: 'Spione',
+    spyLimit: 'Mehr Spione brauchen mehr Mitspielende, damit der Tisch eine faire Chance hat.',
+    timer: 'Zeit',
+    minutes: (count) => `${count} Minuten`,
+    cardTitle: 'Deine Karte',
+    flipHint: 'Tippe auf den Deckel, um deinen Ort zu sehen. Er dreht sich von selbst wieder um.',
+    spy: 'Spion',
+    spyCount: (count) => (count === 1 ? '1 Spion am Tisch' : `${count} Spione am Tisch`),
+    revealTitle: 'Auflösung',
+    placeWas: (place) => `Der Ort war: ${place}.`,
+    spiesWere: (names) =>
+      `${names.length > 1 ? 'Die Spione waren' : 'Der Spion war'} ${new Intl.ListFormat('de').format(names)}.`,
+  },
   errors: {
     'invalid-name': 'Gib einen Namen mit 1 bis 20 Zeichen ein.',
     'name-taken': 'Diesen Namen gibt es in diesem Raum schon.',
@@ -72,6 +92,7 @@ export const de: typeof en = {
     'not-host': 'Das darf nur der Host.',
     'too-few-players': 'Eine Runde braucht mindestens 3 Personen.',
     'no-mission': 'Du hast gerade keine Mission.',
+    'too-many-spies': 'Für so viele Spione seid ihr zu wenige.',
     'round-not-running': 'Gerade läuft keine Runde.',
     'round-not-ended': 'Die Runde ist noch nicht beendet.',
     'unknown-room': 'Es gibt keinen Raum mit diesem Code.',

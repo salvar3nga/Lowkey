@@ -31,7 +31,12 @@ export default defineConfig(
         {
           patterns: [
             {
-              group: ['**/games/secret-missions', '**/games/secret-missions/**'],
+              group: [
+                '**/games/secret-missions',
+                '**/games/secret-missions/**',
+                '**/games/out-of-place',
+                '**/games/out-of-place/**',
+              ],
               message: 'The shell knows games only through the registry in games/index.ts.',
             },
           ],

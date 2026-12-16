@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import type { RoomView } from '../../shared/protocol';
 
 export interface StartFormProps {
+  playerCount: number;
   isConnected: boolean;
   onStart: (options: unknown) => void;
 }

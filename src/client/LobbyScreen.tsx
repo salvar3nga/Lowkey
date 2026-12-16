@@ -62,7 +62,11 @@ export function LobbyScreen({ room, isConnected, onStart }: LobbyScreenProps) {
         />
       )}
       {isHost(room) && hasEnoughPlayers && active && game && (
-        <game.StartForm isConnected={isConnected} onStart={(options) => onStart(active, options)} />
+        <game.StartForm
+          playerCount={playingCount}
+          isConnected={isConnected}
+          onStart={(options) => onStart(active, options)}
+        />
       )}
       {!hasEnoughPlayers && <p className="hint">{text.waitingForPlayers(MIN_PLAYERS)}</p>}
       {!isHost(room) && hasEnoughPlayers && <p className="hint">{text.waitingForHost}</p>}

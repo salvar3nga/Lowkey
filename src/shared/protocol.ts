@@ -8,7 +8,7 @@ export const ROOM_CODE_LENGTH = 4;
 export const taskLanguage = z.enum(['en', 'de']);
 export type TaskLanguage = z.infer<typeof taskLanguage>;
 
-export const gameId = z.enum(['secret-missions']);
+export const gameId = z.enum(['secret-missions', 'out-of-place']);
 export type GameId = z.infer<typeof gameId>;
 
 export const enterRoomRequest = z.object({
@@ -25,7 +25,7 @@ export const clientMessage = z.discriminatedUnion('type', [
 ]);
 export type ClientMessage = z.infer<typeof clientMessage>;
 
-export type GameRefusal = 'no-mission';
+export type GameRefusal = 'no-mission' | 'too-many-spies';
 
 export type ErrorReason =
   | GameRefusal
@@ -64,7 +64,9 @@ export interface OutOfPlaceView {
   reveal: { place: string; spies: string[] } | null;
 }
 
-export type GameView = { id: 'secret-missions'; view: SecretMissionsView };
+export type GameView =
+  | { id: 'secret-missions'; view: SecretMissionsView }
+  | { id: 'out-of-place'; view: OutOfPlaceView };
 
 export interface RoomView {
   code: string;

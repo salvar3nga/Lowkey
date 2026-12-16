@@ -9,6 +9,7 @@ const errors: Record<EnterFailure, string> = {
   'not-host': 'Only the host can do that.',
   'too-few-players': 'A round needs at least 3 players.',
   'no-mission': 'You have no mission right now.',
+  'too-many-spies': 'This group is too small for that many spies.',
   'round-not-running': 'No round is running.',
   'round-not-ended': 'The round has not ended yet.',
   'unknown-room': 'There is no room with that code.',
@@ -42,6 +43,11 @@ export const en = {
       name: 'Pass the Salt',
       blurb:
         'Everyone gets a secret target and a small task. Pull it off and take over their mission.',
+    },
+    'out-of-place': {
+      name: 'Out of Place',
+      blurb:
+        "Everyone knows the secret place except the spy. Question each other and work out who doesn't belong.",
     },
   } satisfies Record<GameId, { name: string; blurb: string }>,
   start: 'Start round',
@@ -80,5 +86,21 @@ export const en = {
   notPlaying: 'You are not playing. As host you can still end the round.',
   notPlayingLabel: 'not playing',
   leftLabel: 'left',
+  outOfPlace: {
+    placeLanguage: 'Place language',
+    spies: 'Spies',
+    spyLimit: 'More spies need more players, so the table still has a fair chance.',
+    timer: 'Timer',
+    minutes: (count: number) => `${count} minutes`,
+    cardTitle: 'Your card',
+    flipHint: 'Tap the mat to see your place. It turns back over by itself.',
+    spy: 'Spy',
+    spyCount: (count: number) =>
+      count === 1 ? '1 spy at the table' : `${count} spies at the table`,
+    revealTitle: 'The reveal',
+    placeWas: (place: string) => `The place was ${place}.`,
+    spiesWere: (names: string[]) =>
+      `${names.length > 1 ? 'The spies were' : 'The spy was'} ${new Intl.ListFormat('en').format(names)}.`,
+  },
   errors,
 };

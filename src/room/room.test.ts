@@ -1,6 +1,8 @@
 import { runDurableObjectAlarm, runInDurableObject, SELF } from 'cloudflare:test';
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { placesDe } from '../games/out-of-place/places.de';
+import { placesEn } from '../games/out-of-place/places.en';
 import { tasksDe } from '../games/secret-missions/tasks.de';
 import { tasksEn } from '../games/secret-missions/tasks.en';
 import { z } from 'zod';
@@ -159,12 +161,16 @@ function startMessage(game: string, options: unknown) {
   return JSON.stringify({ type: 'start', game, options });
 }
 
+function secretMissionsViewOf(view: RoomView) {
+  return view.game?.id === 'secret-missions' ? view.game.view : undefined;
+}
+
 function missionOf(view: RoomView) {
-  return view.game?.view.mission;
+  return secretMissionsViewOf(view)?.mission;
 }
 
 function resultsOf(view: RoomView) {
-  return view.game?.view.results;
+  return secretMissionsViewOf(view)?.results;
 }
 
 const START = startMessage('secret-missions', { language: 'en' });
@@ -794,6 +800,136 @@ describe('what each game deals', () => {
       });
     },
   );
+});
+
+function outOfPlaceViewOf(view: RoomView) {
+  if (view.game?.id !== 'out-of-place')
+    throw new Error(`Expected Out of Place, got ${view.game?.id}`);
+  return view.game.view;
+}
+
+function placeOf(view: RoomView) {
+  const { card } = outOfPlaceViewOf(view);
+  return card.isSpy ? undefined : card.place;
+}
+
+const MINUTE_MS = 60 * 1000;
+const START_OUT_OF_PLACE = startMessage('out-of-place', {
+  language: 'en',
+  spyCount: 1,
+  minutes: 8,
+});
+
+describe('Out of Place', () => {
+  test('deals one place to everyone but the spies, in the language the host picked', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo', 'Dan', 'Eva', 'Finn');
+
+    sockets[0]!.send(startMessage('out-of-place', { language: 'de', spyCount: 2, minutes: 8 }));
+    const views = await nextViews(sockets);
+
+    const places = views.map(placeOf);
+    const dealt = places.filter((place) => place !== undefined);
+    expect(places.filter((place) => place === undefined)).toHaveLength(2);
+    expect(new Set(dealt).size).toBe(1);
+    expect(placesDe.map((place) => place.name)).toContain(dealt[0]);
+    for (const view of views) {
+      expect(view.phase).toBe('running');
+      expect(outOfPlaceViewOf(view).spyCount).toBe(2);
+    }
+  });
+
+  test('ends the timer after the minutes the host picked', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+    const before = Date.now();
+
+    sockets[0]!.send(startMessage('out-of-place', { language: 'en', spyCount: 1, minutes: 6 }));
+    const views = await nextViews(sockets);
+
+    const { endsAt } = outOfPlaceViewOf(views[0]!);
+    expect(endsAt).toBeGreaterThanOrEqual(before + 6 * MINUTE_MS);
+    expect(endsAt).toBeLessThanOrEqual(Date.now() + 6 * MINUTE_MS);
+    for (const view of views) expect(outOfPlaceViewOf(view).endsAt).toBe(endsAt);
+  });
+
+  test('refuses more spies than the group allows', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo', 'Dan', 'Eva');
+
+    sockets[0]!.send(startMessage('out-of-place', { language: 'en', spyCount: 2, minutes: 8 }));
+
+    expect(await sockets[0]!.next()).toEqual({ type: 'error', reason: 'too-many-spies' });
+  });
+
+  test.each([
+    ['no spy', { spyCount: 0, minutes: 8 }],
+    ['a timer under 6 minutes', { spyCount: 1, minutes: 5 }],
+    ['a timer over 10 minutes', { spyCount: 1, minutes: 11 }],
+    ['a timer in part-minutes', { spyCount: 1, minutes: 7.5 }],
+  ])('refuses %s', async (_case, options) => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+
+    sockets[0]!.send(startMessage('out-of-place', { language: 'en', ...options }));
+
+    expect(await sockets[0]!.next()).toEqual({ type: 'error', reason: 'invalid-message' });
+  });
+
+  test('never tells a spy the place, and nobody who the spies are until the end', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo', 'Dan', 'Eva', 'Finn');
+
+    sockets[0]!.send(startMessage('out-of-place', { language: 'en', spyCount: 2, minutes: 8 }));
+    const views = await nextViews(sockets);
+
+    views.forEach((view, index) => {
+      const messages = sockets[index]!.received().map((message) => JSON.stringify(message));
+      messages.push(JSON.stringify(view));
+      for (const message of messages) {
+        if (placeOf(view) === undefined) expect(message).not.toContain('"place"');
+        expect(message).not.toContain('"spies"');
+      }
+    });
+  });
+
+  test('reveals the place and the spies to everyone when the round ends', async () => {
+    const { sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+    sockets[0]!.send(START_OUT_OF_PLACE);
+    const running = await nextViews(sockets);
+
+    sockets[0]!.send(END);
+    const ended = await nextViews(sockets);
+
+    const place = running.map(placeOf).find((name) => name !== undefined);
+    const spies = running.filter((view) => placeOf(view) === undefined).map((view) => view.you);
+    for (const view of ended) {
+      expect(view.phase).toBe('ended');
+      expect(outOfPlaceViewOf(view).reveal).toEqual({ place, spies });
+    }
+  });
+
+  test('restores the same card and end time after reconnecting', async () => {
+    const { admissions, sockets } = await lobbyOf('Ana', 'Ben', 'Cleo');
+    sockets[0]!.send(START_OUT_OF_PLACE);
+    const before = roomOf(await sockets[1]!.next());
+
+    const again = roomOf(await (await connect(admissions[1]!)).next());
+
+    expect(outOfPlaceViewOf(again)).toEqual(outOfPlaceViewOf(before));
+  });
+
+  test('does not repeat a place, and keeps its memory apart from Pass the Salt', async () => {
+    const names = Array.from({ length: 12 }, (_, i) => `Player ${i + 1}`);
+    const { sockets } = await lobbyOf(...names);
+
+    const firstMissions = await playRound(sockets, START);
+    const placesPlayed = [];
+    for (let round = 0; round < placesEn.length; round++) {
+      const views = await playRound(sockets, START_OUT_OF_PLACE);
+      placesPlayed.push(views.map(placeOf).find((name) => name !== undefined));
+    }
+    const secondMissions = await playRound(sockets, START);
+
+    expect(new Set(placesPlayed).size).toBe(placesEn.length);
+    const firstTasks = firstMissions.map((view) => missionOf(view)?.task);
+    for (const view of secondMissions) expect(firstTasks).not.toContain(missionOf(view)?.task);
+  });
 });
 
 describe('a room stored by an older version', () => {
