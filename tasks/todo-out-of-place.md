@@ -9,7 +9,7 @@ Every task also needs `pnpm test`, `pnpm typecheck` and `pnpm lint` to pass. Siz
   - Verify: the existing rules, adapter and room tests pass, with edits only for moved imports and the extra argument. The tests for `shuffle` and the draw logic move with the code.
   - Files: `src/games/random.ts`, `src/games/game.ts`, `src/games/secret-missions/rules.ts`, `src/games/secret-missions/index.ts`, `src/room/room.ts`, and the tests that call them
 
-- [ ] **2. Shared client pieces** (M)
+- [x] **2. Shared client pieces** (M)
   - Done when: `src/client/Mat.tsx` holds the flip-and-turn-back behavior and takes a title and the back face; Pass the Salt's mission screen uses it; `NewRoundAction.tsx` is the host's button and the guest's waiting text, and the results screen uses it.
   - Verify: `pnpm dev`: the Pass the Salt card looks the same face down and face up, turns back after 10 seconds, and the results screen is unchanged. Screenshots before and after.
   - Files: `src/client/Mat.tsx`, `src/client/NewRoundAction.tsx`, `src/client/games/secret-missions/MissionMat.tsx` (removed), `MissionScreen.tsx`, `ResultsScreen.tsx`

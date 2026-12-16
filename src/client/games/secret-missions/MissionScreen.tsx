@@ -1,8 +1,8 @@
 import type { RoomView, SecretMissionsView } from '../../../shared/protocol';
 import { ConfirmButton } from '../../ConfirmButton';
 import { useI18n, type Messages } from '../../i18n';
+import { Mat } from '../../Mat';
 import { hasLeft, isHost, missionText, nameOf } from '../../players';
-import { MissionMat } from './MissionMat';
 import { secretMissionsViewOf } from './view';
 
 interface MissionScreenProps {
@@ -22,7 +22,10 @@ export function MissionScreen({ room, isConnected, onAction, onEnd }: MissionScr
     <main>
       <h1 className="label">{text.missionTitle}</h1>
       {mission ? (
-        <MissionMat targetName={nameOf(room, mission.target)} task={missionText(room, mission)} />
+        <Mat title={text.gameName} hint={text.flipHint}>
+          <span className="mat-target">{nameOf(room, mission.target)}</span>
+          <span className="mat-task">{missionText(room, mission)}</span>
+        </Mat>
       ) : (
         <p className="empty-mat">{noMissionText(room, view, text)}</p>
       )}

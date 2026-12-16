@@ -1,6 +1,7 @@
 import type { RoomView } from '../../../shared/protocol';
 import { useI18n } from '../../i18n';
-import { isHost, missionText, nameOf } from '../../players';
+import { NewRoundAction } from '../../NewRoundAction';
+import { missionText, nameOf } from '../../players';
 import { Tally } from './Tally';
 import { secretMissionsViewOf } from './view';
 
@@ -55,18 +56,7 @@ export function ResultsScreen({ room, isConnected, onNewRound }: ResultsScreenPr
         </ul>
       )}
       <div className="actions">
-        {isHost(room) ? (
-          <button
-            type="button"
-            className="button primary"
-            disabled={!isConnected}
-            onClick={onNewRound}
-          >
-            {text.newRound}
-          </button>
-        ) : (
-          <p className="hint">{text.waitingForNewRound}</p>
-        )}
+        <NewRoundAction room={room} isConnected={isConnected} onNewRound={onNewRound} />
       </div>
     </main>
   );

@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react';
-import { useI18n } from '../../i18n';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useI18n } from './i18n';
 
 const SECONDS_FACE_UP = 10;
 
-interface MissionMatProps {
-  targetName: string;
-  task: string;
+interface MatProps {
+  title: string;
+  hint: string;
+  /** The back face, shown only while the mat is turned over. */
+  children: ReactNode;
 }
 
-export function MissionMat({ targetName, task }: MissionMatProps) {
+export function Mat({ title, hint, children }: MatProps) {
   const { text } = useI18n();
   const [isFaceUp, setIsFaceUp] = useState(false);
 
@@ -34,16 +36,15 @@ export function MissionMat({ targetName, task }: MissionMatProps) {
         <span className="mat-turn">
           <span className="mat-face mat-front" aria-hidden={isFaceUp}>
             <span className="mat-maker">{text.appName}</span>
-            <span className="mat-title">{text.gameName}</span>
-            <span className="visually-hidden">{text.flipHint}</span>
+            <span className="mat-title">{title}</span>
+            <span className="visually-hidden">{hint}</span>
           </span>
           <span className="mat-face mat-back" aria-hidden={!isFaceUp}>
-            <span className="mat-target">{targetName}</span>
-            <span className="mat-task">{task}</span>
+            {children}
           </span>
         </span>
       </button>
-      <p className="hint">{text.flipHint}</p>
+      <p className="hint">{hint}</p>
     </>
   );
 }
