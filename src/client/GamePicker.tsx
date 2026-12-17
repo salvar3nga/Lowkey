@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 import { useI18n } from './i18n';
 
 interface GameOption<Id extends string> {
@@ -6,6 +6,8 @@ interface GameOption<Id extends string> {
   name: string;
   blurb: string;
   meta: string;
+  accentClass: string;
+  mark: ReactNode;
 }
 
 interface GamePickerProps<Id extends string> {
@@ -33,6 +35,9 @@ export function GamePicker<Id extends string>({ games, selected, onSelect }: Gam
                 checked={game.id === selected}
                 onChange={() => onSelect(game.id)}
               />
+              <span className={`game-mat ${game.accentClass}`} aria-hidden="true">
+                {game.mark}
+              </span>
               <span className="row-name">{game.name}</span>
               <span className="row-detail">{game.blurb}</span>
               <span className="row-meta">{game.meta}</span>

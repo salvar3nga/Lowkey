@@ -17,6 +17,8 @@ export interface GameScreenProps {
 
 export interface ClientGame {
   accentClass: string;
+  /** Printed on the game's mat in the picker. */
+  Mark: ComponentType;
   StartForm: ComponentType<StartFormProps>;
   RunningScreen: ComponentType<GameScreenProps>;
   ResultsScreen: ComponentType<GameScreenProps>;

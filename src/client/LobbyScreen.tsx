@@ -61,7 +61,10 @@ export function LobbyScreen({ room, isConnected, onChoose, onStart }: LobbyScree
       </ul>
       {isHost(room) && showList && (
         <GamePicker
-          games={gameIds.map((id) => ({ id, ...text.games[id] }))}
+          games={gameIds.map((id) => {
+            const { accentClass, Mark } = clientGames[id];
+            return { id, ...text.games[id], accentClass, mark: <Mark /> };
+          })}
           selected={active}
           onSelect={(id) => {
             setTapped(id);

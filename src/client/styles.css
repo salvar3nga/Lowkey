@@ -336,13 +336,15 @@ form > .actions {
 
 .game-option {
   display: grid;
+  grid-template-columns: 2.75rem 1fr;
+  column-gap: 1rem;
+  row-gap: 0.25rem;
   flex: 1;
-  gap: 0.25rem;
   min-height: 3.25rem;
-  /* Text lines up with the rows above; only the highlight reaches past them. */
+  /* The mat lines up with the rows above; only the highlight reaches past them. */
   position: relative;
   margin-inline: -0.75rem;
-  padding: 0.75rem 2.75rem 0.75rem 0.75rem;
+  padding: 0.75rem;
   border: 0;
   background: none;
   color: inherit;
@@ -354,22 +356,61 @@ form > .actions {
     scale 160ms var(--ease-out);
 }
 
-/* A radio ring, tight right like the counts in other rows, on the first line. */
-.game-option::after {
-  content: '';
-  position: absolute;
-  top: 0.875rem;
-  right: 0.75rem;
-  box-sizing: border-box;
-  width: 1.125rem;
-  height: 1.125rem;
-  border: 1.5px solid var(--felt-edge);
-  border-radius: 50%;
+.game-option > :not(.game-mat) {
+  grid-column: 2;
 }
 
-.game-option:has(:checked)::after {
-  border-color: var(--board);
-  background: radial-gradient(circle, var(--board) 0 0.25rem, transparent 0.25rem);
+/* A small mat in the game's ink: face down until chosen, then face up and lifted onto the felt. */
+.game-mat {
+  grid-row: 1 / span 3;
+  position: relative;
+  aspect-ratio: 1;
+  margin-top: 0.125rem;
+  border-radius: 0.5rem;
+  background: var(--game-ink-deep);
+  transition:
+    background-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
+    transform 240ms var(--ease-out);
+}
+
+.game-mat::before {
+  content: '';
+  position: absolute;
+  inset: 0.25rem;
+  border: 1px solid color-mix(in oklch, var(--board), transparent 75%);
+  border-radius: 0.3125rem;
+}
+
+.game-option:has(:checked) .game-mat {
+  background: var(--game-ink);
+  box-shadow:
+    0 1px 0 var(--shadow),
+    0 8px 14px -6px oklch(0 0 0 / 0.6);
+  transform: translateY(-2px) rotate(-4deg);
+}
+
+.game-option:has(:checked) .game-mat::before {
+  border: 1.5px solid var(--board);
+}
+
+.game-mark {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.375rem;
+  height: 1.375rem;
+  fill: none;
+  stroke: var(--board);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.3;
+  transition: opacity 200ms var(--ease-out);
+}
+
+.game-option:has(:checked) .game-mark {
+  opacity: 1;
 }
 
 .game-option:active {
@@ -694,7 +735,9 @@ section > h2 + .rows {
 
 @media (prefers-reduced-motion: reduce) {
   .mat,
-  .mat-turn {
+  .mat-turn,
+  .game-mat,
+  .game-mark {
     transition: none;
   }
   dialog {

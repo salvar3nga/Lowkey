@@ -5,8 +5,22 @@ import { GamePicker } from './GamePicker';
 import { I18nContext, messagesFor } from './i18n';
 
 const games = [
-  { id: 'salt', name: 'Salt', blurb: 'Pass it on.', meta: '3 to 20 players' },
-  { id: 'spy', name: 'Spy', blurb: 'Find the odd one out.', meta: '3 to 20 players' },
+  {
+    id: 'salt',
+    name: 'Salt',
+    blurb: 'Pass it on.',
+    meta: '3 to 20 players',
+    accentClass: 'a',
+    mark: null,
+  },
+  {
+    id: 'spy',
+    name: 'Spy',
+    blurb: 'Find the odd one out.',
+    meta: '3 to 20 players',
+    accentClass: 'b',
+    mark: null,
+  },
 ];
 
 function render(selected: string | undefined) {
