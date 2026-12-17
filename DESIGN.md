@@ -153,6 +153,12 @@ components:
     rounded: "{rounded.mat}"
     padding: "2.5rem 2.25rem"
     width: "20rem"
+  picker-mat:
+    backgroundColor: "{colors.cobalt-deep}"
+    rounded: "{rounded.mat-border}"
+    width: "2.75rem"
+  picker-mat-chosen:
+    backgroundColor: "{colors.cobalt}"
   dialog:
     backgroundColor: "{colors.felt-raised}"
     textColor: "{colors.board}"
@@ -179,7 +185,7 @@ The world rejects the party-game default: white rounded cards, a purple call-to-
 **Key Characteristics:**
 - Dark felt ground, pulp-board text, one game ink, pencil grey for anything secondary.
 - Archivo, expanded and heavy, only where something is printed; system UI sans everywhere else.
-- One signature object per game (the mat), turned over on a y-axis flip.
+- One signature object per game (the mat), turned over on a y-axis flip. A small copy of it, printed with the game's mark, stands for the game in the host's picker.
 - Ruled rows with counts tight right; scores as pencil tally marks.
 - Single phone-width column with actions anchored to the bottom.
 
@@ -208,7 +214,7 @@ A strict ink economy: felt, board, the game's ink, and pencil. Nothing else carr
 
 **The House Ink Rule.** The shell defines `--game-ink: board`, `--game-ink-deep: felt-raised`, `--on-game-ink: felt` on `:root`. A game overrides exactly those three properties on its wrapper class and nothing else. Outside a game (the home screen, the connecting state) the primary button therefore prints in pulp, not cobalt.
 
-**The Ink On What You Press Rule.** Game ink appears only on the mat and on the primary action. Headings, rows, labels and borders never take it. Two exceptions follow the game ink too: `::selection`, and the "Time's up" label on a game's timer, because the end of the clock is the game's own signal.
+**The Ink On What You Press Rule.** Game ink appears only on the mat (the small mats in the game picker included) and on the primary action. Headings, rows, labels and borders never take it. Two exceptions follow the game ink too: `::selection`, and the "Time's up" label on a game's timer, because the end of the clock is the game's own signal.
 
 ## Typography
 
@@ -249,13 +255,14 @@ Lists are ruled rows: a top rule, then each row padded 0.75rem vertically with a
 
 ## Elevation & Depth
 
-The shell is flat. Felt Raised is the only lift, used tonally for fields, dialogs and alerts. The mat is the only object with a shadow, because it is the only object lying on the table.
+The shell is flat. Felt Raised is the only lift, used tonally for fields, dialogs and alerts. The mat is the only object with a shadow, because it is the only object lying on the table. The chosen mat in the game picker is the same object at a smaller size, so it lifts too.
 
 **Shadow Vocabulary**
 - `0 2px 0 var(--shadow), 0 18px 30px -12px oklch(0 0 0 / 0.6)`: Mat faces only. The first layer is the board's own thickness seen at its lower edge; the second is the soft contact shadow on the felt.
+- `0 1px 0 var(--shadow), 0 8px 14px -6px oklch(0 0 0 / 0.6)`: The chosen picker mat. The mat shadow scaled to its size.
 - Dialog backdrop: `oklch(0.12 0.02 158 / 0.75)`.
 
-**The One Object Rule.** Only the mat casts a shadow. Buttons, inputs, dialogs and rows stay flat.
+**The One Object Rule.** Only a mat casts a shadow: the mission mat, and the chosen mat in the game picker. Buttons, inputs, dialogs and rows stay flat.
 
 ## Shapes
 
@@ -263,9 +270,10 @@ The shell is flat. Felt Raised is the only lift, used tonally for fields, dialog
 - **Dialog** (1.25rem radius).
 - **Mat** (1.375rem radius, square via `aspect-ratio: 1`, up to 20rem wide). The front carries a double printed border: a 2px board line inset 0.875rem (0.75rem radius) and a 1px half-transparent board line inset 1.375rem (Mat Border radius, 0.5rem). The back has only the inner line, at 1px and 60% transparency, so it reads as the plain reverse.
 - **Empty mat spot**: the same square, outlined with a 1.5px dashed felt-edge line, for when you have no mission.
+- **Picker mat** (Mat Border radius, 0.5rem, 2.75rem square): one printed line, 1px board at 75% transparency inset 0.25rem (0.3125rem radius), drawn at 1.5px full board once the mat is chosen.
 - **Borders**: 1.5px on controls, dialog and alerts; 1px hairlines on rows and the status box.
 
-Open item: felt and mat are flat fills. No raster grain, pulp texture, logo or printed artwork exists yet; any that is added must carry its provenance and stay inside the three inks.
+Open item: felt and mat are flat fills. No raster grain, pulp texture or logo exists yet. The only printed artwork is each game's mark (see Game Picker), drawn in-house as stroked SVG; anything further must carry its provenance and stay inside the three inks.
 
 ## Components
 
@@ -285,7 +293,9 @@ Felt Raised fill, 1.5px felt-edge border, 0.75rem radius, 3.25rem tall, 0.875rem
 Name left, meta in pencil, count tight right in 700 with tabular figures. A player who left is struck through in pencil. On results the count is preceded by a pencil tally (SVG strokes 2px, round caps, 7px apart, groups of five with a diagonal fifth stroke, 22px tall). On the Out of Place reveal every player is a row, spies first, and the "spy" meta prints in board at 650 instead of pencil, because it is the one fact people look for there.
 
 ### Game Picker
-The host's choice of game, as ruled rows that are native radio buttons in a group labelled by the "Choose a game" heading. Each row stacks the name, the blurb and a pencil meta line that says how the game plays ("Plays quietly all evening"). The native radio is visually hidden and drawn as a 1.125rem ring tight right on the name's line, like a count: felt-edge when empty, board with a board dot when checked. A checked row also takes the Felt Raised fill (hover shows the fill alone), and a focused row shows the board focus ring. The highlight reaches 0.75rem past the column so the text lines up with the rows above. The host's tap shows at once; the room hears about it a moment later. Guests see the chosen game as a single stacked row under "Next game".
+The host's choice of game, as ruled rows that are native radio buttons in a group labelled by the "Choose a game" heading. Each row puts a picker mat in the game's ink on the left, 1rem from a text column that stacks the name, the blurb and a pencil meta line that says how the game plays ("Plays quietly all evening"). The native radio is visually hidden; the mat shows the choice. Unchosen, it lies face down: deep ink, a faint printed line and the game's mark at 30%. Chosen, it turns face up: full ink, the line and the mark in full board, lifted 2px, turned -4° and casting the small mat shadow (200 to 240ms ease-out; instant under reduced motion). The primary button below takes the same ink, so the pick and the start read as one. A checked row also takes the Felt Raised fill (hover shows the fill alone), and a focused row shows the board focus ring. The highlight reaches 0.75rem past the column so the mat lines up with the rows above.
+
+Each game's mark is a 24-unit SVG drawn in 2px board strokes with round caps and joins, like the tally, and shown at 1.375rem. Three or four strokes at most, so it still reads at that size: Pass the Salt prints a salt shaker, Out of Place a map pin. Marks are drawn for Lowkey, never taken from an icon library, and avoid the genre's stock images (no spy hat or sunglasses). The host's tap shows at once; the room hears about it a moment later. Guests see the chosen game as a single stacked row under "Next game".
 
 ### Disclosure
 A native `<details>` for anything secondary that would push the game down: "How to play" (each game's rules as a short numbered list) and the lobby's invite. The summary is quiet pencil text, 2.75rem tall, with a small CSS-drawn chevron that turns when open, and board on hover.
@@ -313,7 +323,7 @@ A game plugs into the shell with one wrapper class and three custom properties:
 }
 ```
 
-Put the class on the room wrapper next to `.room` (Pass the Salt uses `.game-pass-the-salt`, Out of Place `.game-out-of-place`). The mat, primary button, selection and dialogs inside pick up the ink with no further CSS. Check board text on both inks for legibility, keep the deep ink dim enough for a dark table, and print the game's own name on its mat face. Do not add new shell colors, fonts or component styles for a game. The shell also prints a few words the game supplies in both menu files: its name, blurb and meta line in the picker, its rules under "How to play", and its warnings for ending a round and leaving mid-round.
+Put the class on the room wrapper next to `.room` (Pass the Salt uses `.game-pass-the-salt`, Out of Place `.game-out-of-place`). The mat, primary button, selection and dialogs inside pick up the ink with no further CSS. Check board text on both inks for legibility, keep the deep ink dim enough for a dark table, and print the game's own name on its mat face. Draw the game a mark for its picker mat and register it as `Mark` next to `accentClass` in the game's client entry. Do not add new shell colors, fonts or component styles for a game. The shell also prints a few words the game supplies in both menu files: its name, blurb and meta line in the picker, its rules under "How to play", and its warnings for ending a round and leaving mid-round.
 
 ## Do's and Don'ts
 
@@ -333,6 +343,6 @@ Put the class on the room wrapper next to `.room` (Pass the Salt uses `.game-pas
 - **Don't** use white rounded cards, a purple call-to-action, or a blurred "tap to reveal" block.
 - **Don't** put game ink on headings, labels, borders or rows. The timer's "Time's up" label is the one exception.
 - **Don't** add a second display heading to a screen, or set a button or label in Archivo.
-- **Don't** give anything except the mat a shadow.
+- **Don't** give anything except a mat a shadow (the mission mat, or the chosen picker mat).
 - **Don't** use the tracked uppercase maker imprint as a small label above screen headings; it belongs on the mat face only.
-- **Don't** add a hue, font or component style for a new game beyond its three ink properties.
+- **Don't** add a hue, font or component style for a new game beyond its three ink properties and its mark.
