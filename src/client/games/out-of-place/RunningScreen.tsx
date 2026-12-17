@@ -17,12 +17,19 @@ export function RunningScreen({ room, isConnected, onEnd }: GameScreenProps) {
 
   return (
     <main>
-      <h1 className="label">{text.outOfPlace.cardTitle}</h1>
+      <h1 className="label">{text.outOfPlace.placeTitle}</h1>
       {hasLeft(room) ? (
         <p className="empty-mat">{text.notPlaying}</p>
       ) : (
         <Mat title={text.games['out-of-place'].name} hint={text.outOfPlace.flipHint}>
-          <span className="mat-target">{card.isSpy ? text.outOfPlace.spy : card.place}</span>
+          {card.isSpy ? (
+            <>
+              <span className="mat-target">{text.outOfPlace.spy}</span>
+              <span className="mat-task">{text.outOfPlace.spyGoal}</span>
+            </>
+          ) : (
+            <span className="mat-target">{card.place}</span>
+          )}
         </Mat>
       )}
       <Countdown endsAt={view.endsAt} />

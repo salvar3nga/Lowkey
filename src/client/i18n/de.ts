@@ -45,7 +45,7 @@ export const de: typeof en = {
       rules: [
         'Alle Deckel zeigen denselben geheimen Ort, nur beim Spion steht „Spion“.',
         'Stellt euch reihum Fragen zum Ort. Antwortet so, dass die anderen merken, dass ihr ihn kennt, ohne ihn zu verraten.',
-        'Die Spione gewinnen, wenn einer von ihnen den Ort nennt. Alle anderen gewinnen, wenn sie jeden Spion entlarven.',
+        'Die Spione gewinnen, sobald jemand von ihnen den Ort nennt. Alle anderen gewinnen, wenn sie alle Spione entlarven.',
         'Wenn sich der Tisch einig ist, beendet der Host die Runde, und alle sehen den Ort und die Spione.',
       ],
       leaveWarning:
@@ -102,9 +102,10 @@ export const de: typeof en = {
     oneSpy: '1 Spion. Größere Gruppen können mehr wählen.',
     timer: 'Zeit',
     minutes: (count) => `${count} Minuten`,
-    cardTitle: 'Deine Karte',
-    flipHint: 'Tippe auf den Deckel, um deinen Ort zu sehen. Er dreht sich von selbst wieder um.',
+    placeTitle: 'Dein Ort',
+    flipHint: 'Tippe auf den Deckel, um nachzusehen. Er dreht sich von selbst wieder um.',
     spy: 'Spion',
+    spyGoal: 'Du kennst den Ort nicht. Fall nicht auf und finde heraus, welcher es ist.',
     timeLeft: (time) => `Noch ${time}`,
     timeUp: 'Die Zeit ist um',
     placesTitle: 'Orte',
