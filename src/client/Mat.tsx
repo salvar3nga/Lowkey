@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { useI18n } from './i18n';
 
 const SECONDS_FACE_UP = 10;
@@ -30,6 +30,7 @@ export function Mat({ title, hint, children }: MatProps) {
       <button
         type="button"
         className="mat"
+        style={{ '--face-up': `${SECONDS_FACE_UP}s` } as CSSProperties}
         aria-pressed={isFaceUp}
         onClick={() => setIsFaceUp(!isFaceUp)}
       >
@@ -41,6 +42,7 @@ export function Mat({ title, hint, children }: MatProps) {
           </span>
           <span className="mat-face mat-back" aria-hidden={!isFaceUp}>
             {children}
+            <span className="mat-timer" aria-hidden="true" />
           </span>
         </span>
       </button>

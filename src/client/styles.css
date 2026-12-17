@@ -27,6 +27,7 @@
   --radius: 0.75rem;
   --radius-mat: 1.375rem;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   font-family: var(--font-ui);
   line-height: 1.45;
@@ -614,7 +615,7 @@ section > h2 + .rows {
   display: block;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 300ms var(--ease-out);
+  transition: transform 200ms var(--ease-in-out);
 }
 
 /* Revealing can take its time; hiding is fast so neighbours see as little as possible. */
@@ -675,6 +676,27 @@ section > h2 + .rows {
 
 .mat-back::after {
   display: none;
+}
+
+/* Runs down while the mat is face up, so players know it will turn itself back over. */
+.mat-timer {
+  position: absolute;
+  inset-inline: 2.25rem;
+  bottom: 1.5rem;
+  height: 2px;
+  border-radius: 1px;
+  background: color-mix(in oklch, var(--board), transparent 50%);
+  transform-origin: left;
+}
+
+.mat[aria-pressed='true'] .mat-timer {
+  animation: mat-timer var(--face-up) linear forwards;
+}
+
+@keyframes mat-timer {
+  to {
+    transform: scaleX(0);
+  }
 }
 
 .mat-maker {
@@ -742,6 +764,18 @@ section > h2 + .rows {
   }
   dialog {
     transition-property: opacity, overlay, display;
+  }
+  /* No turn: the back face fades in over the front instead. */
+  .mat[aria-pressed='true'] .mat-turn,
+  .mat-back {
+    transform: none;
+  }
+  .mat-back {
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+  .mat[aria-pressed='true'] .mat-back {
+    opacity: 1;
   }
 }
 
