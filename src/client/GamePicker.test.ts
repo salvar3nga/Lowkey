@@ -20,24 +20,32 @@ function render(selected: string | undefined) {
 }
 
 describe('GamePicker', () => {
-  test('shows one button per game with its name, blurb and player range', () => {
+  test('offers one radio per game with its name, blurb and meta line', () => {
     const markup = render(undefined);
 
-    expect(markup.match(/<button/g)).toHaveLength(2);
+    expect(markup.match(/type="radio"/g)).toHaveLength(2);
     for (const text of ['Salt', 'Pass it on.', 'Spy', 'Find the odd one out.']) {
       expect(markup).toContain(text);
     }
     expect(markup.match(/3 to 20 players/g)).toHaveLength(2);
   });
 
-  test('presses nothing when nothing is chosen', () => {
-    expect(render(undefined)).not.toContain('aria-pressed="true"');
+  test('groups the radios under the heading', () => {
+    const markup = render(undefined);
+    const headingId = markup.match(/<h2 id="([^"]+)"/)?.[1];
+
+    expect(headingId).toBeDefined();
+    expect(markup).toContain(`role="radiogroup" aria-labelledby="${headingId}"`);
   });
 
-  test('presses only the chosen game', () => {
+  test('checks nothing when nothing is chosen', () => {
+    expect(render(undefined)).not.toContain('checked');
+  });
+
+  test('checks only the chosen game', () => {
     const markup = render('spy');
 
-    expect(markup.match(/aria-pressed="true"/g)).toHaveLength(1);
-    expect(markup).toMatch(/aria-pressed="true"[^>]*>(?:(?!<\/button>).)*Spy/s);
+    expect(markup.match(/checked=""/g)).toHaveLength(1);
+    expect(markup).toMatch(/checked=""(?:(?!<\/label>).)*Spy/s);
   });
 });

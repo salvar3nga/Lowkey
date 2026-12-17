@@ -340,6 +340,7 @@ form > .actions {
   gap: 0.25rem;
   min-height: 3.25rem;
   /* Text lines up with the rows above; only the highlight reaches past them. */
+  position: relative;
   margin-inline: -0.75rem;
   padding: 0.75rem;
   border: 0;
@@ -358,9 +359,15 @@ form > .actions {
   scale: 0.99;
 }
 
-.game-option[aria-pressed='true'] {
+.game-option:has(:checked) {
   background: var(--felt-raised);
   box-shadow: inset 3px 0 0 var(--board);
+}
+
+/* The radio itself is hidden, so its row carries the keyboard focus ring. */
+.game-option:has(:focus-visible) {
+  outline: 2px solid var(--board);
+  outline-offset: -2px;
 }
 
 @media (hover: hover) {
@@ -448,11 +455,30 @@ form > .actions {
   }
 }
 
+/* Stays in view while the place list scrolls under it. */
+.countdown-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-top: 0.25rem;
+  padding-block: 0.5rem;
+  background: var(--felt);
+}
+
 .countdown {
-  margin-top: 0.75rem;
   font-weight: 700;
   font-size: 1.5rem;
   font-variant-numeric: tabular-nums;
+}
+
+/* The end of the clock belongs to the game, so it is printed in the game's ink. */
+.countdown.is-up {
+  width: fit-content;
+  margin-inline-start: -0.75rem;
+  padding: 0.125rem 0.75rem;
+  border-radius: var(--radius);
+  background: var(--game-ink);
+  color: var(--on-game-ink);
 }
 
 .place-list {

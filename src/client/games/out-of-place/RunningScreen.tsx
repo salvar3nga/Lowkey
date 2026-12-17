@@ -57,9 +57,17 @@ function Countdown({ endsAt }: { endsAt: number }) {
   }, [isTimeUp]);
 
   return (
-    <p className="countdown" role="timer">
-      {isTimeUp ? text.outOfPlace.timeUp : text.outOfPlace.timeLeft(timeLeftText(seconds))}
-    </p>
+    <>
+      <div className="countdown-bar">
+        <p className={isTimeUp ? 'countdown is-up' : 'countdown'} role="timer">
+          {isTimeUp ? text.outOfPlace.timeUp : text.outOfPlace.timeLeft(timeLeftText(seconds))}
+        </p>
+      </div>
+      {/* A live timer would be read out every second, so only the end is announced. */}
+      <p className="visually-hidden" role="status">
+        {isTimeUp ? text.outOfPlace.timeUp : ''}
+      </p>
+    </>
   );
 }
 

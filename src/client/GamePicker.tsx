@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useI18n } from './i18n';
 
 interface GameOption<Id extends string> {
@@ -15,23 +16,27 @@ interface GamePickerProps<Id extends string> {
 
 export function GamePicker<Id extends string>({ games, selected, onSelect }: GamePickerProps<Id>) {
   const { text } = useI18n();
+  const headingId = useId();
 
   return (
     <section>
-      <h2>{text.chooseGame}</h2>
-      <ul className="rows game-picker">
+      <h2 id={headingId}>{text.chooseGame}</h2>
+      <ul className="rows game-picker" role="radiogroup" aria-labelledby={headingId}>
         {games.map((game) => (
-          <li key={game.id}>
-            <button
-              type="button"
-              className="game-option"
-              aria-pressed={game.id === selected}
-              onClick={() => onSelect(game.id)}
-            >
+          <li key={game.id} role="none">
+            <label className="game-option">
+              <input
+                type="radio"
+                className="visually-hidden"
+                name={headingId}
+                value={game.id}
+                checked={game.id === selected}
+                onChange={() => onSelect(game.id)}
+              />
               <span className="row-name">{game.name}</span>
               <span className="row-detail">{game.blurb}</span>
               <span className="row-meta">{game.meta}</span>
-            </button>
+            </label>
           </li>
         ))}
       </ul>
