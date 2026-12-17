@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { MIN_PLAYERS, type GameId, type RoomView } from '../shared/protocol';
 import { GamePicker } from './GamePicker';
 import { GameRules } from './GameRules';
@@ -18,7 +19,9 @@ interface LobbyScreenProps {
 export function LobbyScreen({ room, isConnected, onChoose, onStart }: LobbyScreenProps) {
   const link = inviteUrl(location.origin, room.code);
   const { text } = useI18n();
-  const { showList, active } = startChoice(gameIds, room.nextGame ?? undefined);
+  // The host's own tap shows at once instead of after the server's echo; everyone else follows the room.
+  const [tapped, setTapped] = useState<GameId>();
+  const { showList, active } = startChoice(gameIds, tapped ?? room.nextGame ?? undefined);
   const game = active ? clientGames[active] : undefined;
   const playingCount = room.players.filter((player) => !player.hasLeft).length;
   const hasEnoughPlayers = playingCount >= MIN_PLAYERS;
@@ -60,7 +63,10 @@ export function LobbyScreen({ room, isConnected, onChoose, onStart }: LobbyScree
         <GamePicker
           games={gameIds.map((id) => ({ id, ...text.games[id] }))}
           selected={active}
-          onSelect={onChoose}
+          onSelect={(id) => {
+            setTapped(id);
+            onChoose(id);
+          }}
         />
       )}
       {!isHost(room) && active && (
