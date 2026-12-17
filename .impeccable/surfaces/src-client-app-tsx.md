@@ -2,12 +2,12 @@
 version: 1
 slug: "src-client-app-tsx"
 primary_target: "src/client/App.tsx"
-related_targets: ["src/client/MissionScreen.tsx","src/client/HomeScreen.tsx","src/client/LobbyScreen.tsx","src/client/ResultsScreen.tsx"]
+related_targets: ["src/client/HomeScreen.tsx","src/client/LobbyScreen.tsx","src/client/GamePicker.tsx","src/client/Mat.tsx","src/client/games/secret-missions/MissionScreen.tsx","src/client/games/secret-missions/ResultsScreen.tsx","src/client/games/out-of-place/RunningScreen.tsx","src/client/games/out-of-place/ResultsScreen.tsx"]
 ---
 
-# Surface brief: Lowkey app shell + Pass the Salt screens
+# Surface brief: Lowkey app shell + game screens
 
-Scope: every client screen (home, lobby, mission, results, confirm dialogs, locale switch, connection status). Mode: Operate. Audience and job: see PRODUCT.md. Constraint: no new npm dependencies; fonts self-hosted.
+Scope: every client screen (home, lobby and game picker, both games' running and results screens, confirm dialogs, locale switch, connection status). Out of Place joined on 2026-12-16 under the same contract, in plum. Mode: Operate. Audience and job: see PRODUCT.md. Constraint: no new npm dependencies; fonts self-hosted.
 
 ## Direction contract
 

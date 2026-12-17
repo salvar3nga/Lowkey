@@ -164,10 +164,10 @@ export type GameId = z.infer<typeof gameId>;
 
 ## Out of scope (deferred)
 
-- Guests seeing the game list in the lobby: only the host chooses, so it is read-only noise for now.
+- Guests seeing the game list in the lobby: only the host chooses, so it is read-only noise for now. (Since 2026-12-17 guests see the game the host picked, though not the list.)
 - A showcase of the games on the home screen: a separate small change after the seam.
-- A "how to play" screen per game: Galera has one and it is a good idea, but it is a separate change.
-- Remembering the last game played in a room.
+- A "how to play" screen per game: Galera has one and it is a good idea, but it is a separate change. (Added on 2026-12-17 as a "How to play" disclosure in the lobby and during a round.)
+- Remembering the last game played in a room. (Added on 2026-12-17: the room keeps it, and the host's phone keeps each game's last settings.)
 - Scores shared across games: the table decides winners.
 - Data migration for old rooms: they reset.
 - A shared client/server game registry: two small lists keep client code out of the worker bundle. The game id links them.

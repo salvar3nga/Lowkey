@@ -32,6 +32,12 @@ typography:
     fontWeight: 900
     lineHeight: 0.92
     fontVariation: "'wdth' 125"
+  display-place:
+    fontFamily: "Archivo, system-ui, sans-serif"
+    fontSize: "2.5rem"
+    fontWeight: 900
+    lineHeight: 0.95
+    fontVariation: "'wdth' 100"
   mat-target:
     fontFamily: "Archivo, system-ui, sans-serif"
     fontSize: "2rem"
@@ -61,6 +67,15 @@ typography:
     fontSize: "1.25rem"
     fontWeight: 700
     lineHeight: 1.25
+  countdown:
+    fontFamily: "system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 700
+    fontFeature: "'tnum'"
+  dialog-title:
+    fontFamily: "system-ui, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 700
   headline:
     fontFamily: "system-ui, sans-serif"
     fontSize: "1.0625rem"
@@ -78,7 +93,12 @@ typography:
     fontFamily: "system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
+  meta-strip:
+    fontFamily: "system-ui, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 400
 rounded:
+  mat-border: "0.5rem"
   control: "0.75rem"
   dialog: "1.25rem"
   mat: "1.375rem"
@@ -150,9 +170,9 @@ components:
 
 **Creative North Star: "The Beer Mat on the Felt"**
 
-Lowkey is the table and each game is a printed beer mat lying on it. The ground is dark table-felt green, picked for where the app is used: dim dinner tables, phones glanced at between bites, neighbours close enough to read your screen. A dark, low-glare ground keeps the phone quiet in the room and keeps the mission hard to read from the next seat. On that felt sits one printed object per game, the mat, in the game's own ink. Your mission is that mat lying face down; you tap to turn it over, read it, and it turns itself back.
+Lowkey is the table and each game is a printed beer mat lying on it. The ground is dark table-felt green, picked for where the app is used: dim dinner tables, phones glanced at between bites, neighbours close enough to read your screen. A dark, low-glare ground keeps the phone quiet in the room and keeps the mission hard to read from the next seat. On that felt sits one printed object per game, the mat, in the game's own ink. Your secret (a mission in Pass the Salt, a place in Out of Place) is that mat lying face down; you tap to turn it over, read it, and it turns itself back.
 
-Everything you operate (fields, buttons, lists, the language menu) belongs to Lowkey and stays plain: system sans, felt and pulp-board, ruled rows. Print is reserved for things that are printed in the world: the wordmark, one display word per screen, the room code, and the mat face. That split is what lets a second game arrive with its own mat and accent while the shell stays the same.
+Everything you operate (fields, buttons, lists, the language menu) belongs to Lowkey and stays plain: system sans, felt and pulp-board, ruled rows. Print is reserved for things that are printed in the world: the wordmark, one display word per screen, the room code, and the mat face. That split is what let Out of Place arrive with its own mat and plum ink while the shell stayed the same.
 
 The world rejects the party-game default: white rounded cards, a purple call-to-action, and a blurred "tap to reveal" block.
 
@@ -188,7 +208,7 @@ A strict ink economy: felt, board, the game's ink, and pencil. Nothing else carr
 
 **The House Ink Rule.** The shell defines `--game-ink: board`, `--game-ink-deep: felt-raised`, `--on-game-ink: felt` on `:root`. A game overrides exactly those three properties on its wrapper class and nothing else. Outside a game (the home screen, the connecting state) the primary button therefore prints in pulp, not cobalt.
 
-**The Ink On What You Press Rule.** Game ink appears only on the mat and on the primary action. Headings, rows, labels and borders never take it. `::selection` is the one ambient exception, and it follows the game ink too.
+**The Ink On What You Press Rule.** Game ink appears only on the mat and on the primary action. Headings, rows, labels and borders never take it. Two exceptions follow the game ink too: `::selection`, and the "Time's up" label on a game's timer, because the end of the clock is the game's own signal.
 
 ## Typography
 
@@ -196,18 +216,22 @@ A strict ink economy: felt, board, the game's ink, and pencil. Nothing else carr
 **UI Font:** `system-ui, sans-serif`. Everything a player reads in passing or operates uses it, so the phone feels native and German strings get the narrow metrics they need.
 
 ### Hierarchy
-- **Display** (Archivo 900, 2.5rem, line-height 0.95, width 125%, uppercase, balanced): One per screen at most. The lobby's room code ("ROOM FCPU") and "RESULTS". The mission screen has none; the mat is its display.
+- **Display** (Archivo 900, 2.5rem, line-height 0.95, width 125%, uppercase, balanced): One per screen at most. The lobby's room code ("ROOM FCPU") and "RESULTS". The running screens have none; the mat is their display.
+- **Display Place** (Archivo 900, normal width, `min(2.5rem, 10.5cqi)` of the heading's own width, otherwise as Display): The place on the Out of Place reveal, under a "The place was" label. Place names are the longest display words, so they print at normal width and scale with the column: the longest unbroken one ("Supermarket") fills at most nine tenths of it on any phone. German compounds break only at the soft hyphens in the place list; automatic hyphenation is off because it breaks them in the wrong place.
 - **Display Home** (Archivo 900, 3.5rem, same treatment): The LOWKEY title on the home screen only.
 - **Mat Title** (Archivo 900, 2.75rem, line-height 0.92, width 125%, uppercase, `width: min-content` so each word stacks): The game name on the mat face.
-- **Mat Target** (Archivo 800, 2rem, line-height 1.05, normal width, mixed case): The target's name on the mat back. Normal width so long names fit.
+- **Mat Target** (Archivo 800, 2rem, line-height 1.05, normal width, mixed case): What the mat back is about: the target's name, the place, or "Spy". Normal width so long names fit.
 - **Mat Maker** (Archivo 600, 0.6875rem, tracking 0.3em, width 125%, uppercase): The maker's imprint above the game name on the mat face, as a brewery prints its name on a real mat.
 - **Wordmark** (Archivo 800, 0.875rem, tracking 0.12em, width 125%, uppercase): LOWKEY in the top strip.
 - **Code** (Archivo 800, 1.25rem, tracking 0.3em, width 125%, uppercase, tabular figures): The room-code input.
 - **Title** (system 700, 1.25rem, line-height 1.25, balanced): The winners line on results.
-- **Headline** (system 700, 1.0625rem): List headings such as "Eliminations" and "Players", and dialog titles at 1.375rem.
-- **Body** (system 400, 1rem, line-height 1.45): Default text and the mission task on the mat back (1.0625rem there).
-- **Label** (system 600, 0.9375rem, pencil): Screen labels such as "Your mission". Field labels are 500 at 0.875rem, also pencil.
-- **Meta** (system 400, 0.875rem, pencil; 0.8125rem in the top strip): Row meta, row detail, status text.
+- **Countdown** (system 700, 1.5rem, tabular figures): The time left in an Out of Place round.
+- **Dialog Title** (system 700, 1.375rem): The question in a confirm dialog.
+- **Headline** (system 700, 1.0625rem): List headings such as "Eliminations" and "Players".
+- **Body** (system 400, 1rem, line-height 1.45): Default text, and the line under the target on the mat back (1.0625rem there): the mission task, or the spy's goal.
+- **Label** (system 600, 0.9375rem, pencil): Screen labels such as "Your mission", "Your place" and "The place was". Field labels are 500 at 0.875rem, also pencil.
+- **Meta** (system 400, 0.875rem, pencil): Row meta, row detail, status text.
+- **Meta Strip** (system 400, 0.8125rem, pencil): The room meta and language select in the top strip, one step smaller so the strip stays a single quiet line.
 
 **The Print Is Printed Rule.** Archivo appears only on things that exist as print in the world: wordmark, a single display word, the room code, and the mat. A button, label, row or hint set in Archivo breaks the shell.
 
@@ -218,6 +242,8 @@ One centered column, `max-width: 24rem`, full dynamic viewport height (`100dvh`)
 The `.actions` group (buttons stacked with a 0.625rem gap) uses `margin-top: auto` to sit at the bottom of the screen, within thumb reach. Inside a form it drops that and follows the inputs, because the on-screen keyboard covers the bottom while you type.
 
 The top strip is at least 2.75rem tall, with the language select pushed right. Inside a room the LOWKEY wordmark sits on the left, with the room meta ("Room UHBH · 5 playing") on a second line beneath it, so long German strings wrap instead of overflowing. The lobby drops the meta line because its display word already names the room. Home shows no wordmark in the strip, because the wordmark is the screen's display word.
+
+In the lobby the invite link and QR code sit in a disclosure that starts open and closes itself once three players are playing, so the host's game picker comes up above the fold. In Out of Place the countdown sits in a sticky felt bar at the top of the column while the place list scrolls under it.
 
 Lists are ruled rows: a top rule, then each row padded 0.75rem vertically with a bottom rule, name left, count tight right with a 0.75rem gap between tally and number. Stacked rows (unfinished missions) put the detail under the name with a 0.25rem gap.
 
@@ -235,7 +261,7 @@ The shell is flat. Felt Raised is the only lift, used tonally for fields, dialog
 
 - **Controls** (0.75rem radius): buttons, inputs, selects, the status box and alerts.
 - **Dialog** (1.25rem radius).
-- **Mat** (1.375rem radius, square via `aspect-ratio: 1`, up to 20rem wide). The front carries a double printed border: a 2px board line inset 0.875rem (0.75rem radius) and a 1px half-transparent board line inset 1.375rem (0.5rem radius). The back has only the inner line, at 1px and 60% transparency, so it reads as the plain reverse.
+- **Mat** (1.375rem radius, square via `aspect-ratio: 1`, up to 20rem wide). The front carries a double printed border: a 2px board line inset 0.875rem (0.75rem radius) and a 1px half-transparent board line inset 1.375rem (Mat Border radius, 0.5rem). The back has only the inner line, at 1px and 60% transparency, so it reads as the plain reverse.
 - **Empty mat spot**: the same square, outlined with a 1.5px dashed felt-edge line, for when you have no mission.
 - **Borders**: 1.5px on controls, dialog and alerts; 1px hairlines on rows and the status box.
 
@@ -246,7 +272,7 @@ Open item: felt and mat are flat fills. No raster grain, pulp texture, logo or p
 ### Buttons
 Calm, full-width, 3.25rem tall, 650 weight, 0.75rem radius, 1.5px border slot (transparent unless outlined). Color transitions run 150ms.
 - **Primary**: game-ink fill, on-game-ink text. Cobalt with board text in a Pass the Salt room, plum with board text in an Out of Place room; pulp with felt text on the house screens. Hover (pointer devices only) mixes 10% white into the ink. One per screen.
-- **Plain**: pulp fill, felt text. Used for the strong action on a screen whose mat already holds the game ink ("End round" on the mission screen), so cobalt stays on the mat.
+- **Plain**: pulp fill, felt text. Used for the strong action on a screen whose mat already holds the game ink ("End round" on both running screens), so the ink stays on the mat.
 - **Secondary**: transparent with a felt-edge outline and board text. Hover fills Felt Raised. Used for "I've been got", "Create a new room", and Cancel in dialogs.
 - **Quiet**: text only, pencil, 500 weight, 2.75rem tall. Hover turns it board. Used for "I'm leaving".
 - **Disabled** (all): 40% opacity, `not-allowed` cursor.
@@ -256,16 +282,25 @@ Calm, full-width, 3.25rem tall, 650 weight, 0.75rem radius, 1.5px border slot (t
 Felt Raised fill, 1.5px felt-edge border, 0.75rem radius, 3.25rem tall, 0.875rem side padding, text at 1rem so iOS does not zoom. Focus swaps the border to board and drops the outline. Labels sit above in pencil with a 0.375rem gap. The select uses an inline SVG chevron in board. In the top strip the select loses its border and fill and becomes pencil text.
 
 ### Ruled Rows
-Name left, meta in pencil, count tight right in 700 with tabular figures. A player who left is struck through in pencil. On results the count is preceded by a pencil tally (SVG strokes 2px, round caps, 7px apart, groups of five with a diagonal fifth stroke, 22px tall).
+Name left, meta in pencil, count tight right in 700 with tabular figures. A player who left is struck through in pencil. On results the count is preceded by a pencil tally (SVG strokes 2px, round caps, 7px apart, groups of five with a diagonal fifth stroke, 22px tall). On the Out of Place reveal every player is a row, spies first, and the "spy" meta prints in board at 650 instead of pencil, because it is the one fact people look for there.
+
+### Game Picker
+The host's choice of game, as ruled rows that are native radio buttons in a group labelled by the "Choose a game" heading. Each row stacks the name, the blurb and a pencil meta line that says how the game plays ("Plays quietly all evening"). The radio is visually hidden; the row carries the state: Felt Raised fill and a 3px inset board line on the left when checked, the board focus ring when focused. The highlight reaches 0.75rem past the column so the text lines up with the rows above. Guests see the chosen game as a single stacked row under "Next game".
+
+### Disclosure
+A native `<details>` for anything secondary that would push the game down: "How to play" (each game's rules as a short numbered list) and the lobby's invite. The summary is quiet pencil text, 2.75rem tall, with a small CSS-drawn chevron that turns when open, and board on hover.
+
+### Countdown
+The time left in board, 1.5rem 700 with tabular figures, in a sticky felt bar. At zero it becomes a "Time's up" label in the game ink with board text, its fill reaching 0.75rem past the column like the picker's highlight. A visually hidden status line announces "Time's up" once; the timer itself is not live, so it is not read out every second. Phones never vibrate or stay awake for it: a locked phone cannot run the page, and the table ends the round out loud.
 
 ### Dialog
-Native `<dialog>`, up to 22rem wide, Felt Raised, 1.5px felt-edge border, 1.25rem radius, 1.5rem padding. Title, warning text, then Cancel (secondary) and the confirm action (primary). Every irreversible action goes through one.
+Native `<dialog>`, up to 22rem wide, Felt Raised, 1.5px felt-edge border, 1.25rem radius, 1.5rem padding. Title, warning text, then Cancel (secondary) and the confirm action (primary). Every irreversible action goes through one: "I've been got", "End round" and "I'm leaving". A game writes its own warnings for ending a round and for leaving mid-round; outside a round the shell's plain warning is used.
 
 ### Status and Alert
 Status ("Connecting", "Reconnecting"): pencil text in a 1px felt-rule box, centered. Alert: 1.5px board border on Felt Raised.
 
 ### Mission Mat (signature)
-A `<button aria-pressed>` holding a square mat. Face down shows the game ink, the double border, the maker imprint and the game name. Tapping turns it over on the y-axis (650ms, `cubic-bezier(0.2, 0.8, 0.2, 1)`, perspective 1200px) to the deep-ink back with the target's name and the task. Pressing scales it to 0.98 (120ms). It turns back by itself after 10 seconds, or as soon as the page is hidden (`visibilitychange`), so a phone put down never shows a mission. Under `prefers-reduced-motion: reduce` both transitions are removed and the faces swap instantly. A pencil hint below says how it works.
+A `<button aria-pressed>` holding a square mat, shared by every game. Face down shows the game ink, the double border, the maker imprint and the game name. Tapping turns it over on the y-axis (650ms, `cubic-bezier(0.2, 0.8, 0.2, 1)`, perspective 1200px) to the deep-ink back: the target's name and the task in Pass the Salt; the place, or "Spy" with the spy's goal, in Out of Place. Pressing scales it to 0.98 (120ms). It turns back by itself after 10 seconds, or as soon as the page is hidden (`visibilitychange`), so a phone put down never shows a mission. Under `prefers-reduced-motion: reduce` both transitions are removed and the faces swap instantly. A pencil hint below says how it works. Everything visible before the flip (the label, the face and the hint) is identical for every player, so a neighbour's glance cannot tell a spy from anyone else.
 
 ### Adding a new game
 A game plugs into the shell with one wrapper class and three custom properties:
@@ -278,7 +313,7 @@ A game plugs into the shell with one wrapper class and three custom properties:
 }
 ```
 
-Put the class on the room wrapper next to `.room` (Pass the Salt uses `.game-pass-the-salt`). The mat, primary button, selection and dialogs inside pick up the ink with no further CSS. Check board text on both inks for legibility, keep the deep ink dim enough for a dark table, and print the game's own name on its mat face. Do not add new shell colors, fonts or component styles for a game.
+Put the class on the room wrapper next to `.room` (Pass the Salt uses `.game-pass-the-salt`, Out of Place `.game-out-of-place`). The mat, primary button, selection and dialogs inside pick up the ink with no further CSS. Check board text on both inks for legibility, keep the deep ink dim enough for a dark table, and print the game's own name on its mat face. Do not add new shell colors, fonts or component styles for a game. The shell also prints a few words the game supplies in both menu files: its name, blurb and meta line in the picker, its rules under "How to play", and its warnings for ending a round and leaving mid-round.
 
 ## Do's and Don'ts
 
@@ -289,12 +324,14 @@ Put the class on the room wrapper next to `.room` (Pass the Salt uses `.game-pas
 - **Do** set Archivo only on the wordmark, one display per screen, the room code, and the mat.
 - **Do** show counts tight right in ruled rows, with pencil tallies for scores.
 - **Do** keep hidden information face down until a deliberate tap, and turn it back by itself (10s, or when the page is hidden).
+- **Do** keep everything visible before the flip identical for every player, spies included.
+- **Do** put every irreversible action, ending a round included, behind a confirm dialog.
 - **Do** make every motion instant under reduced motion.
 - **Do** keep inputs at 1rem or larger and buttons at least 2.75rem tall.
 
 ### Don't:
 - **Don't** use white rounded cards, a purple call-to-action, or a blurred "tap to reveal" block.
-- **Don't** put game ink on headings, labels, borders or rows.
+- **Don't** put game ink on headings, labels, borders or rows. The timer's "Time's up" label is the one exception.
 - **Don't** add a second display heading to a screen, or set a button or label in Archivo.
 - **Don't** give anything except the mat a shadow.
 - **Don't** use the tracked uppercase maker imprint as a small label above screen headings; it belongs on the mat face only.

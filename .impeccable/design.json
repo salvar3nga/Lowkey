@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-13T00:00:00Z",
+  "generatedAt": "2026-12-17T00:00:00Z",
   "title": "Design System: Lowkey",
   "extensions": {
     "colorMeta": {
@@ -12,27 +12,34 @@
       "pencil": { "role": "neutral", "displayName": "Pencil", "canonical": "oklch(0.74 0.015 150)", "tonalRamp": ["oklch(0.15 0.008 150)", "oklch(0.26 0.012 150)", "oklch(0.37 0.015 150)", "oklch(0.48 0.015 150)", "oklch(0.6 0.015 150)", "oklch(0.72 0.015 150)", "oklch(0.84 0.012 150)", "oklch(0.95 0.006 150)"] },
       "shadow": { "role": "neutral", "displayName": "Shadow", "canonical": "oklch(0.12 0.02 158)", "tonalRamp": ["oklch(0.12 0.02 158)", "oklch(0.15 0.02 158)", "oklch(0.26 0.025 158)", "oklch(0.37 0.025 158)", "oklch(0.48 0.025 158)", "oklch(0.6 0.02 158)", "oklch(0.78 0.014 158)", "oklch(0.95 0.007 158)"] },
       "cobalt": { "role": "primary", "displayName": "Cobalt (Pass the Salt ink)", "canonical": "oklch(0.52 0.19 265)", "tonalRamp": ["oklch(0.15 0.06 265)", "oklch(0.26 0.1 265)", "oklch(0.37 0.14 265)", "oklch(0.48 0.18 265)", "oklch(0.6 0.17 265)", "oklch(0.72 0.12 265)", "oklch(0.84 0.07 265)", "oklch(0.95 0.025 265)"] },
-      "cobalt-deep": { "role": "primary", "displayName": "Cobalt Deep (mat back)", "canonical": "oklch(0.33 0.12 265)", "tonalRamp": ["oklch(0.15 0.05 265)", "oklch(0.26 0.09 265)", "oklch(0.33 0.12 265)", "oklch(0.48 0.13 265)", "oklch(0.6 0.12 265)", "oklch(0.72 0.09 265)", "oklch(0.84 0.05 265)", "oklch(0.95 0.02 265)"] }
+      "cobalt-deep": { "role": "primary", "displayName": "Cobalt Deep (mat back)", "canonical": "oklch(0.33 0.12 265)", "tonalRamp": ["oklch(0.15 0.05 265)", "oklch(0.26 0.09 265)", "oklch(0.33 0.12 265)", "oklch(0.48 0.13 265)", "oklch(0.6 0.12 265)", "oklch(0.72 0.09 265)", "oklch(0.84 0.05 265)", "oklch(0.95 0.02 265)"] },
+      "plum": { "role": "primary", "displayName": "Plum (Out of Place ink)", "canonical": "oklch(0.46 0.14 335)", "tonalRamp": ["oklch(0.15 0.056 335)", "oklch(0.26 0.098 335)", "oklch(0.37 0.126 335)", "oklch(0.48 0.14 335)", "oklch(0.6 0.14 335)", "oklch(0.72 0.112 335)", "oklch(0.84 0.07 335)", "oklch(0.95 0.028 335)"] },
+      "plum-deep": { "role": "primary", "displayName": "Plum Deep (mat back)", "canonical": "oklch(0.32 0.09 335)", "tonalRamp": ["oklch(0.15 0.036 335)", "oklch(0.26 0.063 335)", "oklch(0.37 0.081 335)", "oklch(0.48 0.09 335)", "oklch(0.6 0.09 335)", "oklch(0.72 0.072 335)", "oklch(0.84 0.045 335)", "oklch(0.95 0.018 335)"] }
     },
     "typographyMeta": {
       "display": { "displayName": "Display", "purpose": "One per screen at most: the lobby room code and RESULTS." },
       "display-home": { "displayName": "Display Home", "purpose": "The LOWKEY title on the home screen only." },
+      "display-place": { "displayName": "Display Place", "purpose": "The place on the Out of Place reveal: normal width, min(2.5rem, 10.5cqi) of the heading's width." },
       "mat-title": { "displayName": "Mat Title", "purpose": "The game name printed on the mat face, one word per line." },
-      "mat-target": { "displayName": "Mat Target", "purpose": "The target's name on the mat back, normal width so long names fit." },
+      "mat-target": { "displayName": "Mat Target", "purpose": "What the mat back is about: the target's name, the place, or \"Spy\". Normal width so long names fit." },
       "mat-maker": { "displayName": "Mat Maker", "purpose": "The maker's imprint above the game name, on the mat face only." },
       "wordmark": { "displayName": "Wordmark", "purpose": "LOWKEY in the top strip." },
       "code": { "displayName": "Code", "purpose": "The room-code input." },
       "title": { "displayName": "Title", "purpose": "The winners line on results." },
-      "headline": { "displayName": "Headline", "purpose": "List headings and dialog titles." },
-      "body": { "displayName": "Body", "purpose": "Default text and the mission task." },
-      "label": { "displayName": "Label", "purpose": "Screen labels such as Your mission, in pencil." },
-      "meta": { "displayName": "Meta", "purpose": "Row meta, row detail, status text and top-strip meta, in pencil." }
+      "countdown": { "displayName": "Countdown", "purpose": "The time left in an Out of Place round, tabular figures." },
+      "dialog-title": { "displayName": "Dialog Title", "purpose": "The question in a confirm dialog." },
+      "headline": { "displayName": "Headline", "purpose": "List headings such as Players and Eliminations." },
+      "body": { "displayName": "Body", "purpose": "Default text, and the mission task or the spy's goal on the mat back." },
+      "label": { "displayName": "Label", "purpose": "Screen labels such as Your mission and Your place, in pencil." },
+      "meta": { "displayName": "Meta", "purpose": "Row meta, row detail and status text, in pencil." },
+      "meta-strip": { "displayName": "Meta Strip", "purpose": "Room meta and language select in the top strip." }
     },
     "gameInk": {
       "properties": ["--game-ink", "--game-ink-deep", "--on-game-ink"],
       "house": { "--game-ink": "var(--board)", "--game-ink-deep": "var(--felt-raised)", "--on-game-ink": "var(--felt)" },
       "games": {
-        "pass-the-salt": { "wrapperClass": "game-pass-the-salt", "--game-ink": "oklch(0.52 0.19 265)", "--game-ink-deep": "oklch(0.33 0.12 265)", "--on-game-ink": "var(--board)" }
+        "pass-the-salt": { "wrapperClass": "game-pass-the-salt", "--game-ink": "oklch(0.52 0.19 265)", "--game-ink-deep": "oklch(0.33 0.12 265)", "--on-game-ink": "var(--board)" },
+        "out-of-place": { "wrapperClass": "game-out-of-place", "--game-ink": "oklch(0.46 0.14 335)", "--game-ink-deep": "oklch(0.32 0.09 335)", "--on-game-ink": "var(--board)" }
       }
     },
     "shadows": [
@@ -126,7 +133,7 @@
   ],
   "narrative": {
     "northStar": "The Beer Mat on the Felt",
-    "overview": "Lowkey is the table and each game is a printed beer mat lying on it. The ground is dark table-felt green, picked for where the app is used: dim dinner tables, phones glanced at between bites, neighbours close enough to read your screen. A dark, low-glare ground keeps the phone quiet in the room and keeps the mission hard to read from the next seat. On that felt sits one printed object per game, the mat, in the game's own ink. Your mission is that mat lying face down; you tap to turn it over, read it, and it turns itself back.\n\nEverything you operate (fields, buttons, lists, the language menu) belongs to Lowkey and stays plain: system sans, felt and pulp-board, ruled rows. Print is reserved for things that are printed in the world: the wordmark, one display word per screen, the room code, and the mat face. That split is what lets a second game arrive with its own mat and accent while the shell stays the same.\n\nThe world rejects the party-game default: white rounded cards, a purple call-to-action, and a blurred \"tap to reveal\" block.",
+    "overview": "Lowkey is the table and each game is a printed beer mat lying on it. The ground is dark table-felt green, picked for where the app is used: dim dinner tables, phones glanced at between bites, neighbours close enough to read your screen. A dark, low-glare ground keeps the phone quiet in the room and keeps the mission hard to read from the next seat. On that felt sits one printed object per game, the mat, in the game's own ink. Your secret (a mission in Pass the Salt, a place in Out of Place) is that mat lying face down; you tap to turn it over, read it, and it turns itself back.\n\nEverything you operate (fields, buttons, lists, the language menu) belongs to Lowkey and stays plain: system sans, felt and pulp-board, ruled rows. Print is reserved for things that are printed in the world: the wordmark, one display word per screen, the room code, and the mat face. That split is what let Out of Place arrive with its own mat and plum ink while the shell stayed the same.\n\nThe world rejects the party-game default: white rounded cards, a purple call-to-action, and a blurred \"tap to reveal\" block.",
     "keyCharacteristics": [
       "Dark felt ground, pulp-board text, one game ink, pencil grey for anything secondary.",
       "Archivo, expanded and heavy, only where something is printed; system UI sans everywhere else.",
@@ -137,7 +144,7 @@
     "rules": [
       { "name": "The Three Inks Rule", "body": "Every screen is felt, board, and at most one game ink, plus pencil for secondary text. If a fourth hue shows up, it is a bug.", "section": "colors" },
       { "name": "The House Ink Rule", "body": "The shell defines `--game-ink: board`, `--game-ink-deep: felt-raised`, `--on-game-ink: felt` on `:root`. A game overrides exactly those three properties on its wrapper class and nothing else. Outside a game (the home screen, the connecting state) the primary button therefore prints in pulp, not cobalt.", "section": "colors" },
-      { "name": "The Ink On What You Press Rule", "body": "Game ink appears only on the mat and on the primary action. Headings, rows, labels and borders never take it. `::selection` is the one ambient exception, and it follows the game ink too.", "section": "colors" },
+      { "name": "The Ink On What You Press Rule", "body": "Game ink appears only on the mat and on the primary action. Headings, rows, labels and borders never take it. Two exceptions follow the game ink too: `::selection`, and the \"Time's up\" label on a game's timer, because the end of the clock is the game's own signal.", "section": "colors" },
       { "name": "The Print Is Printed Rule", "body": "Archivo appears only on things that exist as print in the world: wordmark, a single display word, the room code, and the mat. A button, label, row or hint set in Archivo breaks the shell.", "section": "typography" },
       { "name": "The One Object Rule", "body": "Only the mat casts a shadow. Buttons, inputs, dialogs and rows stay flat.", "section": "elevation" }
     ],
@@ -148,12 +155,14 @@
       "Do set Archivo only on the wordmark, one display per screen, the room code, and the mat.",
       "Do show counts tight right in ruled rows, with pencil tallies for scores.",
       "Do keep hidden information face down until a deliberate tap, and turn it back by itself (10s, or when the page is hidden).",
+      "Do keep everything visible before the flip identical for every player, spies included.",
+      "Do put every irreversible action, ending a round included, behind a confirm dialog.",
       "Do make every motion instant under reduced motion.",
       "Do keep inputs at 1rem or larger and buttons at least 2.75rem tall."
     ],
     "donts": [
       "Don't use white rounded cards, a purple call-to-action, or a blurred \"tap to reveal\" block.",
-      "Don't put game ink on headings, labels, borders or rows.",
+      "Don't put game ink on headings, labels, borders or rows. The timer's \"Time's up\" label is the one exception.",
       "Don't add a second display heading to a screen, or set a button or label in Archivo.",
       "Don't give anything except the mat a shadow.",
       "Don't use the tracked uppercase maker imprint as a small label above screen headings; it belongs on the mat face only.",
