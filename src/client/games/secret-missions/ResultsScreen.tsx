@@ -26,7 +26,7 @@ export function ResultsScreen({ room, isConnected, onNewRound }: ResultsScreenPr
           : text.secretMissions.noWinner}
       </p>
       <h2>{text.secretMissions.scoresTitle}</h2>
-      <ul className="rows">
+      <ul className="rows scores">
         {results.scores.map(({ id, eliminations }) => (
           <li key={id}>
             <span className="row-name">

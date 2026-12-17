@@ -43,7 +43,7 @@ export function LobbyScreen({ room, isConnected, onChoose, onStart }: LobbyScree
         {text.playersTitle}
         <span className="row-count">{room.players.length}</span>
       </h2>
-      <ul className="rows">
+      <ul className="rows player-rows">
         {room.players.map((player) => (
           <li key={player.id} className={player.hasLeft ? 'is-gone' : undefined}>
             <span className="row-name">{player.name}</span>
